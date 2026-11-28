@@ -27,6 +27,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" data-scroll-behavior="smooth" className={`${serif.variable} ${sans.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
+        {/* set <html lang> from the saved language before paint (screen readers, translation tools) */}
+        <script dangerouslySetInnerHTML={{ __html: `try{var m=document.cookie.match(/(?:^|; )ich_lang=(fil|ceb)/);if(m)document.documentElement.lang=m[1]}catch(e){}` }} />
       </head>
       <body>
         <MotionRoot />

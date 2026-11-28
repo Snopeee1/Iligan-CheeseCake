@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Icon, type IconName } from "./Icon";
+import { useT } from "./Lang";
 
 /* A plain-language, step-by-step guide to the café. Short sentences and big
    numbers so first-time guests (and kids) can follow it at a glance. Every fact
@@ -69,18 +70,19 @@ const FLOWS: Flow[] = [
 export function HowItWorks({ initial = "eat", title = true }: { initial?: string; title?: boolean }) {
   const [on, setOn] = useState(FLOWS.some((f) => f.id === initial) ? initial : "eat");
   const flow = FLOWS.find((f) => f.id === on)!;
+  const t = useT();
   return (
     <div>
       {title ? (
         <div className="head">
           <div className="orn"><i /></div>
-          <div className="eyebrow">How it works</div>
-          <h2 className="h2">Easy as <em>1, 2, 3, 4</em></h2>
-          <p className="lead">What would you like to do today? Tap one to see the steps.</p>
+          <div className="eyebrow">{t("How it works")}</div>
+          <h2 className="h2">{t("Easy as")} <em>1, 2, 3, 4</em></h2>
+          <p className="lead">{t("What would you like to do today? Tap one to see the steps.")}</p>
         </div>
       ) : null}
 
-      <div role="tablist" aria-label="What would you like to do?" className="mx-auto mb-8 grid max-w-[1080px] gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div role="tablist" aria-label={t("What would you like to do?")} className="mx-auto mb-8 grid max-w-[1080px] gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {FLOWS.map((f) => {
           const sel = f.id === on;
           return (
@@ -97,14 +99,14 @@ export function HowItWorks({ initial = "eat", title = true }: { initial?: string
               <span className={`grid size-10 flex-none place-items-center rounded-full ${sel ? "bg-gold text-espresso" : "bg-cheesecake text-berry"}`}>
                 <Icon name={f.icon} size={20} />
               </span>
-              {f.tab}
+              {t(f.tab)}
             </button>
           );
         })}
       </div>
 
       <div role="tabpanel" id={`hiw-panel-${flow.id}`} aria-labelledby={`hiw-tab-${flow.id}`} key={flow.id} className="fade-up">
-        <h3 className="h4 mb-6 text-center">{flow.title}</h3>
+        <h3 className="h4 mb-6 text-center">{t(flow.title)}</h3>
         <ol className="relative grid gap-4 md:grid-cols-4 md:gap-5">
           <span aria-hidden="true" className="absolute top-[34px] right-[12%] left-[12%] hidden border-t-2 border-dashed border-gold/50 md:block" />
           {flow.steps.map((s, i) => (
@@ -114,11 +116,11 @@ export function HowItWorks({ initial = "eat", title = true }: { initial?: string
                 <b className="absolute -top-1 -right-1 grid size-7 place-items-center rounded-full bg-gold font-sans text-sm text-espresso">{i + 1}</b>
               </span>
               <div>
-                <b className="block font-serif text-[22px] leading-7 font-semibold">{s.t}</b>
-                <p className="mt-1 text-[15px] leading-6 text-muted">{s.d}</p>
+                <b className="block font-serif text-[22px] leading-7 font-semibold">{t(s.t)}</b>
+                <p className="mt-1 text-[15px] leading-6 text-muted">{t(s.d)}</p>
                 {s.link ? (
                   <Link href={s.link[1]} className="link mt-2 !text-[14px]">
-                    {s.link[0]} <Icon name="arrow" size={16} />
+                    {t(s.link[0])} <Icon name="arrow" size={16} />
                   </Link>
                 ) : null}
               </div>
@@ -127,7 +129,7 @@ export function HowItWorks({ initial = "eat", title = true }: { initial?: string
         </ol>
         <div className="mt-8 flex justify-center">
           <Link href={flow.cta[1]} className="btn btn-berry">
-            {flow.cta[0]} <Icon name="arrow" />
+            {t(flow.cta[0])} <Icon name="arrow" />
           </Link>
         </div>
       </div>

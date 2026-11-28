@@ -16,6 +16,7 @@ Built with **Next.js 16** (App Router, Cache Components), **React 19**, **Tailwi
 - Spam protection on every form: hidden honeypot, a 3-second timing check, max 5 sends per visitor per form every 10 minutes, and optional Cloudflare Turnstile.
 - Friendly error page; server errors send a staff alert (once per 30 minutes per error).
 - Vercel Web Analytics and Speed Insights (no cookies; they only collect data once deployed on Vercel).
+- **Language switch: English / Filipino / Bisaya** (EN · FIL · BIS in the top bar, the mobile menu and the footer). It translates the menu bar, footer, "How it works" guide, every public form (inquiry, booking, cake order, Black Card application), the room calendar, and the form messages from the server. Longer page text stays in English for now. The choice is remembered in a cookie. Translations live in `src/lib/i18n.ts` (English text is the key) and are **drafts**: have a native Filipino speaker and a native Bisaya speaker from Iligan check them before launch.
 - Chef VIP Special Menu prices are only sent to signed-in Black Card members.
 - Motion: opening screen, scroll reveals, marquees, 3D tilt cards, a flipping Black Card, hero parallax, gallery lightbox, count-ups. All of it respects `prefers-reduced-motion`.
 
@@ -68,7 +69,17 @@ Staff alerts (new booking, cake order, inquiry, Black Card application, website 
 
 **Daily job:** set `CRON_SECRET`, then have a schedule call `GET /api/cron/reminders` once every morning (e.g. 8:00 AM Manila) with the header `Authorization: Bearer <CRON_SECRET>` (on Vercel, a daily Schedule or Cron Job does this). It sends the owner's morning summary, day-before reminders for confirmed bookings and cake pickups, and Black Card renewal reminders (30 days and 7 days before a card expires, and once in the first 14 days after). Each message is sent once; one that couldn't be delivered (no SMS yet) is tried again the next day.
 
-**Bot check:** set both `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` (free Cloudflare Turnstile widget) to add it to every public form.
+**Telegram alerts (free, recommended first):**
+1. In Telegram, open **@BotFather**, send `/newbot`, and follow the steps. Copy the token it gives you.
+2. Add it to `.env.local` as `TELEGRAM_BOT_TOKEN=...` (never share it in chat or commit it).
+3. Create a staff group (or use an existing one), add the bot, and send any message in the group.
+4. Run `npm run telegram`: it shows the group's `TELEGRAM_CHAT_ID=...` line. Add that line to `.env.local`.
+5. Run `npm run telegram -- test` to send a test message, then restart the site. On Vercel, add both values under Settings → Environment Variables.
+
+**Bot check (Cloudflare Turnstile, free):**
+1. Sign in at dash.cloudflare.com → Turnstile → Add widget. Name it "ICH website", add the hostnames (`iligan-cheesecake-house.vercel.app`, the custom domain later, and `localhost` for testing), widget mode "Managed".
+2. Put the keys in `.env.local` (and Vercel): `NEXT_PUBLIC_TURNSTILE_SITE_KEY=...` and `TURNSTILE_SECRET_KEY=...`. The site key is built into the page, so rebuild/redeploy after adding it.
+3. To test without an account, Cloudflare's official test keys work on localhost: site key `1x00000000000000000000AA` with secret `1x0000000000000000000000000000000AA` (always passes) or `2x0000000000000000000000000000000AA` (always fails). Never use these in production.
 
 ## Going live with these features
 

@@ -8,7 +8,8 @@
         "start": "next start",
         "lint": "eslint",
         "setup": "node scripts/setup.mjs",
-        "backup": "node scripts/backup.mjs"
+        "backup": "node scripts/backup.mjs",
+        "telegram": "node scripts/telegram.mjs"
     },
     "dependencies": {
         "@supabase/supabase-js": "^2.119.2",

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { TIME_SLOTS } from "@/lib/content";
 import { Icon } from "./Icon";
+import { useLang, useT } from "./Lang";
 
 /**
  * Month view of one room: which days are free, partly booked, full, or closed (Mondays).
@@ -15,6 +16,8 @@ const pad = (n: number) => String(n).padStart(2, "0");
 export function AvailabilityCalendar({ room, busy, value, onPick, min }: { room: string; busy: { room: string; date: string; time: string }[]; value: string; onPick: (d: string) => void; min?: string }) {
   const start = value || min || "";
   const [cursor, setCursor] = useState<{ y: number; m: number } | null>(null);
+  const t = useT();
+  const lang = useLang();
   const base = cursor ?? (start ? { y: Number(start.slice(0, 4)), m: Number(start.slice(5, 7)) - 1 } : null);
   if (!base) return <div className="skeleton h-[300px] rounded-2xl" aria-hidden="true" />;
   const { y, m } = base;
@@ -22,7 +25,7 @@ export function AvailabilityCalendar({ room, busy, value, onPick, min }: { room:
   const days = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
   const taken = new Map<string, number>();
   for (const b of busy) if (b.room === room) taken.set(b.date, (taken.get(b.date) ?? 0) + 1);
-  const label = new Date(Date.UTC(y, m, 15)).toLocaleDateString("en-PH", { month: "long", year: "numeric", timeZone: "UTC" });
+  const label = new Date(Date.UTC(y, m, 15)).toLocaleDateString(lang === "fil" ? "fil-PH" : "en-PH", { month: "long", year: "numeric", timeZone: "UTC" });
   const minMonth = min ? Number(min.slice(0, 4)) * 12 + Number(min.slice(5, 7)) - 1 : -Infinity;
   const canBack = y * 12 + m > minMonth;
   const canNext = y * 12 + m < minMonth + 11;
@@ -34,11 +37,11 @@ export function AvailabilityCalendar({ room, busy, value, onPick, min }: { room:
   return (
     <div className="rounded-2xl border border-line bg-white p-4" aria-label={`Room availability for ${label}`}>
       <div className="mb-3 flex items-center justify-between">
-        <button type="button" className="grid size-9 place-items-center rounded-full border border-line disabled:opacity-30" onClick={() => go(-1)} disabled={!canBack} aria-label="Previous month">
+        <button type="button" className="grid size-9 place-items-center rounded-full border border-line disabled:opacity-30" onClick={() => go(-1)} disabled={!canBack} aria-label={t("Previous month")}>
           <Icon name="back" size={16} />
         </button>
         <b className="font-serif text-lg">{label}</b>
-        <button type="button" className="grid size-9 place-items-center rounded-full border border-line disabled:opacity-30" onClick={() => go(1)} disabled={!canNext} aria-label="Next month">
+        <button type="button" className="grid size-9 place-items-center rounded-full border border-line disabled:opacity-30" onClick={() => go(1)} disabled={!canNext} aria-label={t("Next month")}>
           <Icon name="arrow" size={16} />
         </button>
       </div>
@@ -70,9 +73,9 @@ export function AvailabilityCalendar({ room, busy, value, onPick, min }: { room:
         })}
       </div>
       <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
-        <span className="flex items-center gap-1.5"><i className="size-3 rounded bg-[#eef1e8] ring-1 ring-sage/30" /> Free</span>
-        <span className="flex items-center gap-1.5"><i className="size-3 rounded bg-gold/30" /> Some times taken</span>
-        <span className="flex items-center gap-1.5"><i className="size-3 rounded bg-[#efeae2]" /> Full or closed (Mondays)</span>
+        <span className="flex items-center gap-1.5"><i className="size-3 rounded bg-[#eef1e8] ring-1 ring-sage/30" /> {t("Free")}</span>
+        <span className="flex items-center gap-1.5"><i className="size-3 rounded bg-gold/30" /> {t("Some times taken")}</span>
+        <span className="flex items-center gap-1.5"><i className="size-3 rounded bg-[#efeae2]" /> {t("Full or closed (Mondays)")}</span>
       </p>
     </div>
   );
