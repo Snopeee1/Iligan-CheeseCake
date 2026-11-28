@@ -5,12 +5,14 @@ import { Empty } from "@/components/ui";
 import { Icon } from "@/components/Icon";
 import { AdminTitle, Card, statusTone, Download } from "@/components/AdminBits";
 import { BookingActions } from "@/components/AdminClient";
+import { BookingEditor } from "@/components/AdminManage";
 import { requireStaff } from "@/lib/auth";
 import { list } from "@/lib/db";
 import { ROOMS } from "@/lib/content";
 import { dayLabel, fmtDate, fmtTime, todayPH, nowMs } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Reservations" };
+const SRC: Record<string, string> = { phone: "by phone", messenger: "via Messenger", "walk-in": "walk-in", website: "website" };
 
 const FILTERS = [
   ["upcoming", "Upcoming"],
@@ -23,7 +25,8 @@ const FILTERS = [
 export default function Reservations({ searchParams }: { searchParams: Promise<{ f?: string }> }) {
   return (
     <>
-      <AdminTitle title="Reservations" sub="VIP Rooms and exclusive bookings. Confirm or decline a request: the guest gets a text or email (when set up). You can also message them on Messenger or by phone.">
+      <AdminTitle title="Reservations" sub="VIP Rooms and exclusive bookings. Confirm or decline website requests, add bookings taken by phone, Messenger or at the counter, and edit or move a booking. Guests get a text or email (when set up).">
+        <BookingEditor />
         <Download table="bookings" className="btn btn-outline btn-sm">
           <Icon name="download" size={16} /> Download CSV
         </Download>
@@ -125,8 +128,10 @@ async function Inner({ searchParams }: { searchParams: Promise<{ f?: string }> }
                       <td>
                         <b>{b.name}</b>
                         {b.memberId ? <span className="st info ml-2">Black Card</span> : null}
+                        {b.source && b.source !== "website" ? <span className="st mute ml-2">{SRC[b.source]}</span> : null}
                         <span className="block text-xs text-muted">{b.contact}</span>
                         {b.notes ? <span className="block max-w-[260px] text-xs text-muted italic">“{b.notes}”</span> : null}
+                        {b.staffNote ? <span className="block max-w-[260px] text-xs font-semibold text-gold-deep">Staff: {b.staffNote}</span> : null}
                       </td>
                       <td>
                         {r?.short ?? b.room}
@@ -145,7 +150,12 @@ async function Inner({ searchParams }: { searchParams: Promise<{ f?: string }> }
                         <span className={`st ${statusTone[b.status]}`}>{b.status}</span>
                       </td>
                       <td>
-                        <BookingActions id={b.id} status={b.status} />
+                        <div className="grid gap-1.5">
+                          <BookingActions id={b.id} status={b.status} />
+                          {["pending", "confirmed"].includes(b.status) ? (
+                            <BookingEditor booking={{ id: b.id, room: b.room, date: b.date, time: b.time, guests: b.guests, occasion: b.occasion, name: b.name, contact: b.contact, email: b.email, notes: b.notes, staffNote: b.staffNote, status: b.status }} />
+                          ) : null}
+                        </div>
                       </td>
                     </tr>
                   );

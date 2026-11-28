@@ -35,7 +35,7 @@ const ACT: Record<string, { icon: IconName; tone: string }> = {
 
 async function DashboardInner() {
   const m = await requireMember();
-  const [bookings, activity] = await Promise.all([list("bookings", { eq: { memberId: m.id }, order: ["date", "asc"] }), list("activity", { eq: { memberId: m.id }, order: ["at", "desc"], limit: 8 })]);
+  const [bookings, activity, myOrders] = await Promise.all([list("bookings", { eq: { memberId: m.id }, order: ["date", "asc"] }), list("activity", { eq: { memberId: m.id }, order: ["at", "desc"], limit: 8 }), list("orders", { eq: { mobile: m.mobile }, order: ["pickupDate", "desc"], limit: 6 })]);
   const now = nowMs();
   const today = new Date(now + 8 * 3600_000).toISOString().slice(0, 10);
   const upcoming = bookings.filter((b) => b.date >= today && ["pending", "confirmed"].includes(b.status));
@@ -275,6 +275,36 @@ async function DashboardInner() {
                 </span>
                 <p className="text-sm text-muted">No bookings yet. Your next celebration is a tap away.</p>
               </div>
+            )}
+          </div>
+          <div className="panel" data-reveal="right" style={d(150)}>
+            <h2 className="mb-2 flex items-center justify-between font-serif text-2xl font-semibold">
+              My cake orders
+              <Link href="/order" className="link !text-sm">
+                + Order
+              </Link>
+            </h2>
+            {myOrders.length ? (
+              <ul className="divide-y divide-line">
+                {myOrders.map((o) => (
+                  <li key={o.id} className="flex items-center justify-between gap-3 py-3 text-sm">
+                    <span>
+                      <b>
+                        {o.qty} × {o.item}
+                      </b>
+                      <span className="block text-xs text-muted">
+                        {o.ref} · pickup {fmtDate(`${o.pickupDate}T12:00:00+08:00`, { weekday: "short", day: "numeric", month: "short" })}, {fmtTime(o.pickupTime)}
+                        {o.price ? ` · ₱${o.price.toLocaleString("en-PH")}` : ""}
+                      </span>
+                    </span>
+                    <span className={`st ${o.status === "ready" ? "ok" : o.status === "confirmed" ? "info" : o.status === "cancelled" ? "bad" : o.status === "picked-up" ? "mute" : "pend"}`}>
+                      {{ new: "Waiting", confirmed: "Confirmed", ready: "Ready!", "picked-up": "Picked up", cancelled: "Cancelled" }[o.status]}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="py-2 text-sm text-muted">Order a whole cake or an assorted box for your next celebration.</p>
             )}
           </div>
           <div className="panel" data-reveal="right" style={d(200)}>

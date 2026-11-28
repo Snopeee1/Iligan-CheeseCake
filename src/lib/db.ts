@@ -53,6 +53,7 @@ export type Booking = {
   notes?: string | null;
   memberId?: string | null;
   useVoucher: boolean;
+  source?: "website" | "phone" | "messenger" | "walk-in" | null;
   status: "pending" | "confirmed" | "declined" | "completed" | "cancelled";
   staffNote?: string | null;
   createdAt: string;
@@ -81,9 +82,18 @@ export type Activity = {
   by?: string | null;
 };
 
-export type Staff = { id: string; name: string; email: string; passwordHash: string; role: "owner" | "staff"; createdAt?: string };
+export type Staff = { id: string; name: string; email: string; passwordHash: string; role: "owner" | "staff"; disabled?: boolean | null; totpSecret?: string | null; createdAt?: string };
 
-export type MenuOverride = { key: string; price?: number | null; available: boolean; hidden: boolean; updatedAt?: string };
+export type MenuOverride = { key: string; price?: number | null; available: boolean; hidden: boolean; imageUrl?: string | null; updatedAt?: string };
+
+/** Menu items staff added in the admin panel (on top of content/menu.json). */
+export type MenuItemRow = { id: string; key: string; categoryId: string; groupName?: string | null; name: string; description?: string | null; price?: number | null; imageUrl?: string | null; createdAt: string };
+
+/** Who did what in the admin panel. */
+export type Audit = { id: string; at: string; staffId?: string | null; staffName: string; action: string; detail?: string | null };
+
+/** One-time codes texted to members who forgot their PIN. */
+export type PinReset = { id: string; memberId: string; codeHash: string; expiresAt: string; attempts: number; used: boolean; createdAt: string };
 
 export type Sale = {
   id: string;
@@ -112,6 +122,7 @@ export type Order = {
   email?: string | null;
   notes?: string | null;
   price?: number | null; // set by staff when confirming
+  source?: "website" | "phone" | "messenger" | "walk-in" | null;
   status: "new" | "confirmed" | "ready" | "picked-up" | "cancelled";
   staffNote?: string | null;
   createdAt: string;
@@ -153,9 +164,12 @@ type Rows = {
   sales: Sale;
   orders: Order;
   notifications: Notification;
+  menu_items: MenuItemRow;
+  audit: Audit;
+  pin_resets: PinReset;
 };
 export type Table = keyof Rows;
-const PK: Record<Table, string> = { members: "id", applications: "id", bookings: "id", inquiries: "id", activity: "id", staff: "id", menu_overrides: "key", settings: "id", sales: "id", orders: "id", notifications: "id" };
+const PK: Record<Table, string> = { members: "id", applications: "id", bookings: "id", inquiries: "id", activity: "id", staff: "id", menu_overrides: "key", settings: "id", sales: "id", orders: "id", notifications: "id", menu_items: "id", audit: "id", pin_resets: "id" };
 
 export const TABLES = Object.keys(PK) as Table[];
 
@@ -186,7 +200,7 @@ function supa() {
 /* ---------- File driver ---------- */
 const FILE = path.join(process.cwd(), "data", "db.json");
 type FileDB = { [K in Table]: Rows[K][] };
-const emptyFile = (): FileDB => ({ members: [], applications: [], bookings: [], inquiries: [], activity: [], staff: [], menu_overrides: [], settings: [DEFAULT_SETTINGS], sales: [], orders: [], notifications: [] });
+const emptyFile = (): FileDB => ({ members: [], applications: [], bookings: [], inquiries: [], activity: [], staff: [], menu_overrides: [], settings: [DEFAULT_SETTINGS], sales: [], orders: [], notifications: [], menu_items: [], audit: [], pin_resets: [] });
 let queue: Promise<unknown> = Promise.resolve();
 async function loadFile(): Promise<FileDB> {
   try {
@@ -248,7 +262,7 @@ export async function get<K extends Table>(table: K, key: string | number): Prom
 export async function insert<K extends Table>(table: K, row: Omit<Rows[K], "id" | "createdAt"> & { id?: string; createdAt?: string }): Promise<Rows[K]> {
   const full = { ...row } as Record<string, unknown>;
   if (PK[table] === "id" && table !== "settings" && !full.id) full.id = randomUUID();
-  if (["members", "applications", "bookings", "inquiries", "staff", "sales", "orders", "notifications"].includes(table) && !full.createdAt) full.createdAt = new Date().toISOString();
+  if (["members", "applications", "bookings", "inquiries", "staff", "sales", "orders", "notifications", "menu_items", "pin_resets"].includes(table) && !full.createdAt) full.createdAt = new Date().toISOString();
   if (usingSupabase()) {
     const { data, error } = await supa().from(table).insert(mapKeys(full, toSnake)).select().single();
     if (error) throw new Error(`DB insert ${table}: ${error.message}`);
@@ -297,4 +311,21 @@ export async function upsert<K extends Table>(table: K, row: Rows[K]): Promise<R
 
 export async function getSettings(): Promise<Settings> {
   return (await get("settings", 1)) ?? DEFAULT_SETTINGS;
+}
+
+/** Deletes one row. Returns true if a row was removed. */
+export async function remove<K extends Table>(table: K, key: string | number): Promise<boolean> {
+  const pk: string = PK[table];
+  if (usingSupabase()) {
+    const { data, error } = await supa().from(table).delete().eq(pk, key).select();
+    if (error) throw new Error(`DB delete ${table}: ${error.message}`);
+    return !!data?.length;
+  }
+  return mutateFile((db) => {
+    const rows = db[table] as unknown as Record<string, unknown>[];
+    const i = rows.findIndex((r) => r[toCamel(pk)] === key);
+    if (i < 0) return false;
+    rows.splice(i, 1);
+    return true;
+  });
 }

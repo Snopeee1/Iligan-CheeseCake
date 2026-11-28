@@ -6,6 +6,7 @@ import { requireStaff } from "@/lib/auth";
 import { getSettings, list, usingSupabase } from "@/lib/db";
 import { channels } from "@/lib/notify";
 import { TestAlertButton } from "@/components/AdminExtras";
+import { RunDailyButton, StaffAccounts, TwoStepCard } from "@/components/AdminManage";
 import { Icon } from "@/components/Icon";
 import { fmtDate } from "@/lib/format";
 
@@ -24,7 +25,8 @@ export default function SettingsPage() {
 
 async function Inner() {
   const me = await requireStaff();
-  const [s, staff, log] = await Promise.all([getSettings(), list("staff"), list("notifications", { order: ["createdAt", "desc"], limit: 25 })]);
+  const [s, staff, log, audit] = await Promise.all([getSettings(), list("staff"), list("notifications", { order: ["createdAt", "desc"], limit: 25 }), me.role === "owner" ? list("audit", { order: ["at", "desc"], limit: 60 }) : Promise.resolve([])]);
+  const staffRows = staff.map((x) => ({ id: x.id, name: x.name, email: x.email, role: x.role, disabled: !!x.disabled, twoStep: !!x.totpSecret }));
   const c = channels();
   const ch: [string, boolean, string][] = [
     ["Telegram group", c.telegram, "Free. Instant alerts to the staff group chat."],
@@ -65,7 +67,11 @@ async function Inner() {
           ))}
         </ul>
         {!c.telegram && !c.email && !c.sms ? <p className="rounded-xl bg-gold/15 px-4 py-3 text-xs">No channel is set up yet, so alerts are only saved in the list below. Your web developer can switch one on (see the README, section “Alerts”).</p> : null}
-        <TestAlertButton />
+        <div className="flex flex-wrap gap-3">
+          <TestAlertButton />
+          <RunDailyButton />
+        </div>
+        <p className="text-xs text-muted">Every morning the website sends the owner a summary (yesterday’s sales, today’s rooms and cake pickups, what’s waiting) and texts guests a reminder the day before their booking or pickup, once the daily job is set up (README → Alerts).</p>
         <div>
           <h3 className="mb-2 text-sm font-semibold">Latest alerts &amp; messages</h3>
           {log.length ? (
@@ -96,21 +102,42 @@ async function Inner() {
         </div>
         <div className="panel grid gap-3">
           <h2 className="h4">Staff accounts</h2>
-          <ul className="divide-y divide-line text-sm">
-            {staff.map((x) => (
-              <li key={x.id} className="flex justify-between py-2.5">
-                <span>
-                  <b>{x.name}</b> <span className="text-muted">· {x.email}</span>
-                </span>
-                <span className="st mute capitalize">{x.role}</span>
-              </li>
-            ))}
-          </ul>
+          {me.role === "owner" ? <p className="text-xs text-muted">Reset a forgotten password, or turn off the account of someone who left (their history stays in the activity log).</p> : null}
+          <StaffAccounts rows={staffRows} meId={me.id} isOwner={me.role === "owner"} />
           {me.role === "owner" ? <AddStaffForm /> : null}
         </div>
         <div className="panel">
           <StaffPasswordForm />
         </div>
+        <div className="panel">
+          <TwoStepCard on={!!me.totpSecret} />
+        </div>
+        {me.role === "owner" ? (
+          <div className="panel grid gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="h4">Staff activity log</h2>
+              <Download table="audit" className="btn btn-white btn-sm">
+                <Icon name="download" size={14} /> CSV
+              </Download>
+            </div>
+            <p className="text-sm text-muted">Who did what in the admin panel: sign-ins, confirmed or cancelled bookings and orders, price changes, vouchers used, PIN resets. Only the owner sees this.</p>
+            {audit.length ? (
+              <ul className="grid max-h-[420px] gap-1 overflow-y-auto pr-1 text-xs">
+                {audit.map((a) => (
+                  <li key={a.id} className="grid grid-cols-[92px_1fr] gap-2 rounded-lg px-2 py-1.5 odd:bg-[#fffaf0]">
+                    <span className="text-muted">{fmtDate(a.at, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</span>
+                    <span>
+                      <b>{a.staffName}</b> · {a.action}
+                      {a.detail ? <span className="text-muted"> · {a.detail}</span> : null}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-xs text-muted">Nothing yet.</p>
+            )}
+          </div>
+        ) : null}
         <div className="panel grid gap-4">
           <div>
             <h2 className="h4">Downloads &amp; backup</h2>

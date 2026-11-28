@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { Empty } from "@/components/ui";
 import { AdminTitle, Card, statusTone, Download } from "@/components/AdminBits";
 import { OrderActions } from "@/components/AdminExtras";
+import { OrderEditor } from "@/components/AdminManage";
 import { Icon } from "@/components/Icon";
 import { requireStaff } from "@/lib/auth";
 import { list } from "@/lib/db";
@@ -11,6 +12,7 @@ import { CAKE_SIZES } from "@/lib/content";
 import { dayLabel, fmtDate, fmtTime, todayPH } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Cake orders" };
+const SRC: Record<string, string> = { phone: "by phone", messenger: "via Messenger", "walk-in": "walk-in", website: "website" };
 
 const FILTERS = [
   ["open", "To do"],
@@ -23,7 +25,8 @@ const FILTERS = [
 export default function Orders({ searchParams }: { searchParams: Promise<{ f?: string }> }) {
   return (
     <>
-      <AdminTitle title="Cake orders" sub="Whole cakes and assorted boxes ordered on the website. Type the total and press Confirm: the guest gets a text. Press “Cake is ready” when it’s boxed.">
+      <AdminTitle title="Cake orders" sub="Whole cakes and assorted boxes from the website, phone, Messenger or the counter. Type the total and press Confirm: the guest gets a text. Press “Cake is ready” when it’s boxed.">
+        <OrderEditor />
         <Download table="orders" className="btn btn-outline btn-sm">
           <Icon name="download" size={16} /> Download CSV
         </Download>
@@ -77,7 +80,10 @@ async function Inner({ searchParams }: { searchParams: Promise<{ f?: string }> }
                   <tr key={o.id}>
                     <td>
                       <b className="font-mono">{o.ref}</b>
-                      <span className="block text-xs text-muted">Ordered {fmtDate(o.createdAt, { day: "numeric", month: "short" })}</span>
+                      <span className="block text-xs text-muted">
+                        Ordered {fmtDate(o.createdAt, { day: "numeric", month: "short" })}
+                        {o.source && o.source !== "website" ? ` · ${SRC[o.source]}` : ""}
+                      </span>
                     </td>
                     <td>
                       <b>
@@ -86,6 +92,7 @@ async function Inner({ searchParams }: { searchParams: Promise<{ f?: string }> }
                       <span className="block text-xs text-muted">{CAKE_SIZES.find((s) => s.id === o.size)?.label}</span>
                       {o.dedication ? <span className="block text-xs">On the cake: “{o.dedication}”</span> : null}
                       {o.notes ? <span className="block max-w-[260px] text-xs text-muted italic">“{o.notes}”</span> : null}
+                      {o.staffNote ? <span className="block max-w-[260px] text-xs font-semibold text-gold-deep">Staff: {o.staffNote}</span> : null}
                     </td>
                     <td className={o.pickupDate === today ? "font-semibold text-berry" : ""}>
                       {o.pickupDate === today ? "Today" : dayLabel(o.pickupDate)}
@@ -103,7 +110,12 @@ async function Inner({ searchParams }: { searchParams: Promise<{ f?: string }> }
                       <span className={`st ${tone[o.status]}`}>{o.status.replace("-", " ")}</span>
                     </td>
                     <td>
-                      <OrderActions id={o.id} status={o.status} price={o.price} />
+                      <div className="grid gap-1.5">
+                        <OrderActions id={o.id} status={o.status} price={o.price} />
+                        {["new", "confirmed", "ready"].includes(o.status) ? (
+                          <OrderEditor order={{ id: o.id, ref: o.ref, item: o.item, size: o.size, qty: o.qty, pickupDate: o.pickupDate, pickupTime: o.pickupTime, dedication: o.dedication, name: o.name, mobile: o.mobile, email: o.email, notes: o.notes, staffNote: o.staffNote, price: o.price, status: o.status }} />
+                        ) : null}
+                      </div>
                     </td>
                   </tr>
                 ))}

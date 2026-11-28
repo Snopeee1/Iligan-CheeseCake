@@ -79,7 +79,7 @@ export function StaffLoginForm() {
   const [state, action, pending] = useActionState(staffLogin, init);
   const submit = useKeepValues(action);
   return (
-    <form onSubmit={submit} className="grid gap-5" noValidate>
+    <form method="post" onSubmit={submit} className="grid gap-5" noValidate>
       <div className="grid gap-2">
         <label htmlFor="email" className="text-sm font-semibold">
           Work email
@@ -94,6 +94,16 @@ export function StaffLoginForm() {
         </label>
         <SecretInput id="password" name="password" placeholder="Your password" autoComplete="current-password" />
       </div>
+      {state.data?.needCode ? (
+        <div className="fade-up grid gap-2">
+          <label htmlFor="code" className="text-sm font-semibold">
+            6-digit code from your authenticator app
+          </label>
+          <IconInput icon="shield" id="code">
+            <input id="code" name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} className="input !h-14 !pl-12 tracking-[.3em]" placeholder="123456" autoFocus />
+          </IconInput>
+        </div>
+      ) : null}
       {state.error ? (
         <p className="bad-msg fade-up" role="alert">
           <Icon name="shield" size={18} /> {state.error}
@@ -110,7 +120,7 @@ export function StaffLoginForm() {
           </>
         )}
       </button>
-      <p className="text-center text-xs text-muted">Forgot your password? Ask the owner to reset it from Website &amp; staff.</p>
+      <p className="text-center text-xs text-muted">Forgot your password? Ask the owner: they can reset it in Website &amp; staff → Staff accounts.</p>
     </form>
   );
 }
@@ -215,7 +225,7 @@ export function AddMemberForm() {
   }, init);
   const submit = useKeepValues(action);
   return (
-    <form ref={formRef} onSubmit={submit} className="grid gap-3">
+    <form ref={formRef} method="post" onSubmit={submit} className="grid gap-3">
       <h3 className="h4">Register in store</h3>
       <input name="name" className="input" placeholder="Full name" required />
       <input name="mobile" className="input" placeholder="Mobile, e.g. 09171234567" inputMode="tel" required />
@@ -267,6 +277,7 @@ export function CounterScanner() {
       <div className="panel grid gap-4">
         <h2 className="h4">Find a member</h2>
         <form
+          method="post"
           onSubmit={(e) => {
             e.preventDefault();
             if (code.trim()) lookup(code);
@@ -323,7 +334,7 @@ export function CounterScanner() {
             </p>
           ) : null}
           {member.status === "active" && !member.expired ? (
-            <form ref={visitRef} onSubmit={submitVisit} className="grid gap-4 border-t border-line pt-5">
+            <form ref={visitRef} method="post" onSubmit={submitVisit} className="grid gap-4 border-t border-line pt-5">
               <input type="hidden" name="memberId" value={member.id} />
               <fieldset>
                 <legend className="mb-2 text-sm font-semibold">Free drink this visit</legend>
@@ -378,7 +389,7 @@ export function MenuRowEditor({ itemKey, name, price, basePrice, available, hidd
   const [, start] = useTransition();
   const submit = useKeepValues(action);
   return (
-    <form onSubmit={submit} className="grid items-center gap-3 border-b border-line px-4 py-3 last:border-0 md:grid-cols-[1fr_130px_auto_auto_auto]">
+    <form method="post" onSubmit={submit} className="grid items-center gap-3 border-b border-line px-4 py-3 last:border-0 md:grid-cols-[1fr_130px_auto_auto_auto]">
       <input type="hidden" name="key" value={itemKey} />
       <div>
         <b className="text-sm">{name}</b>
@@ -419,7 +430,7 @@ export function SettingsForm({ s }: { s: { offerHeadline: string; offerBody: str
   const [state, action, pending] = useActionState(saveSettings, init);
   const submit = useKeepValues(action);
   return (
-    <form onSubmit={submit} className="grid gap-4">
+    <form method="post" onSubmit={submit} className="grid gap-4">
       <h2 className="h4">Offer &amp; announcement</h2>
       <label className="label">
         Offer headline <span className="hint">keep “5–10%” and “selected”</span>
@@ -487,7 +498,7 @@ export function AddStaffForm() {
   }, init);
   const submit = useKeepValues(action);
   return (
-    <form ref={formRef} onSubmit={submit} className="grid gap-3">
+    <form ref={formRef} method="post" onSubmit={submit} className="grid gap-3">
       <h2 className="h4">Add a staff account</h2>
       <input name="name" className="input" placeholder="Name" required />
       <input name="email" type="email" className="input" placeholder="Email" required autoComplete="off" />

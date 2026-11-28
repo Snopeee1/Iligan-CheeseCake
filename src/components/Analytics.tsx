@@ -158,7 +158,7 @@ export function SalesForm({ today, entries }: { today: string; entries: Record<s
   const [state, action, pending] = useActionState(saveSale, {} as Result);
   const submit = useKeepValues(action);
   return (
-    <form onSubmit={submit} key={date} className="grid gap-4">
+    <form method="post" onSubmit={submit} key={date} className="grid gap-4">
       <div className="flex items-center justify-between gap-3">
         <h2 className="font-serif text-2xl font-semibold">Record daily sales</h2>
         {cur ? <span className="st pend">Editing saved day</span> : <span className="st mute">New entry</span>}

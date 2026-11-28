@@ -16,8 +16,10 @@ const CSV_TABLES: Partial<Record<Table, string>> = {
   sales: "daily-sales",
   activity: "counter-activity",
   notifications: "alerts-and-messages",
+  audit: "staff-activity-log",
 };
-const SECRET = new Set(["pinHash", "passwordHash"]);
+const SECRET = new Set(["pinHash", "passwordHash", "totpSecret", "codeHash"]);
+const OWNER_ONLY = new Set(["audit"]);
 
 function toCsv(rows: Record<string, unknown>[]) {
   const cols = [...new Set(rows.flatMap((r) => Object.keys(r)))].filter((c) => !SECRET.has(c));
@@ -45,6 +47,7 @@ export async function GET(_: Request, ctx: { params: Promise<{ table: string }> 
     });
   }
 
+  if (OWNER_ONLY.has(table) && staff.role !== "owner") return new Response("Only the owner can download this.", { status: 403 });
   const name = CSV_TABLES[table as Table];
   if (!name) return new Response("Unknown download.", { status: 404 });
   const rows = (await list(table as Table)) as unknown as Record<string, unknown>[];

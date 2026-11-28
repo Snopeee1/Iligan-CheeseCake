@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { LiveCategory, LiveItem } from "@/lib/menu";
@@ -146,7 +148,11 @@ function CakeCard({ it }: { it: LiveItem }) {
   return (
     <article className={`group lift flex h-full flex-col overflow-hidden rounded-[20px] border border-line/60 bg-white shadow-[var(--shadow-soft)] ${!it.available ? "opacity-70" : ""}`}>
       <div className="relative">
-        {img ? (
+        {it.imageUrl ? (
+          <div className="ph zoom-img relative aspect-[4/3.1]">
+            <Image src={it.imageUrl} alt={it.name} fill unoptimized sizes="(max-width:768px) 50vw, 300px" className="object-cover" />
+          </div>
+        ) : img ? (
           <Photo name={img} alt={it.name} sizes="(max-width:768px) 50vw, 300px" className="zoom-img aspect-[4/3.1]" />
         ) : (
           <div className="grid aspect-[4/3.1] place-content-center bg-[radial-gradient(circle_at_30%_20%,#F7EDD8,#EBDCBC)] text-center">
@@ -175,6 +181,11 @@ function Group({ g }: { g: { name: string; note?: string; items: LiveItem[] } })
       <div className="mt-2">
         {g.items.map((i) => (
           <div key={i.key} className={`mi -mx-2 rounded-lg px-2 transition hover:bg-cheesecake/40 ${!i.available ? "opacity-60" : ""}`}>
+            {i.imageUrl ? (
+              <span className="relative mr-3 size-12 flex-none self-center overflow-hidden rounded-lg">
+                <Image src={i.imageUrl} alt="" fill unoptimized sizes="48px" className="object-cover" />
+              </span>
+            ) : null}
             <span className="n">
               {i.name}
               {i.description ? <small>{i.description}</small> : null}

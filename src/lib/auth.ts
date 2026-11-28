@@ -87,7 +87,8 @@ export const getMember = cache(async (): Promise<Member | null> => {
 export const getStaff = cache(async (): Promise<Staff | null> => {
   const s = await getSession("staff");
   if (!s) return null;
-  return get("staff", s.sub);
+  const staff = await get("staff", s.sub);
+  return staff && !staff.disabled ? staff : null;
 });
 
 export async function requireMember() {

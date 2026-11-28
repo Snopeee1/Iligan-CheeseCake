@@ -263,7 +263,9 @@
   .skeleton { background: linear-gradient(90deg, #efe7d8, #f8f2e7, #efe7d8); background-size: 200% 100%; animation: sk 1.4s infinite; border-radius: 14px; }
   @keyframes sk { to { background-position: -200% 0; } }
 
-  .fade-up { animation: fadeUp 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  /* "backwards", not "both": once the fade ends the element drops its GPU layer. Keeping
+     layers on very tall admin cards used up graphics memory and left white patches. */
+  .fade-up { animation: fadeUp 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
   @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }

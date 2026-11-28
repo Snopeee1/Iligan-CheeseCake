@@ -13,7 +13,7 @@ const env = Object.fromEntries(
 );
 const url = process.env.SUPABASE_URL ?? env.SUPABASE_URL;
 const key = process.env.SUPABASE_SECRET_KEY ?? env.SUPABASE_SECRET_KEY;
-const tables = ["members", "applications", "bookings", "inquiries", "activity", "staff", "menu_overrides", "settings", "sales", "orders", "notifications"];
+const tables = ["members", "applications", "bookings", "inquiries", "activity", "staff", "menu_overrides", "settings", "sales", "orders", "notifications", "menu_items", "audit", "pin_resets"];
 const stamp = new Date(Date.now() + 8 * 3600_000).toISOString().slice(0, 10);
 const dir = path.join(root, "backups");
 mkdirSync(dir, { recursive: true });

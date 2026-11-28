@@ -7,8 +7,11 @@ import { findOne, get, insert, list, update, upsert, type Booking, type Member, 
 import { deliverStaff, notifyGuest } from "@/lib/notify";
 import { remindNow, runRenewalReminders } from "@/lib/reminders";
 import { dayLabel, fmtTime } from "@/lib/format";
+import { logAudit } from "@/lib/audit";
+import { verifyTotp } from "@/lib/totp";
+import { getAllItems } from "@/lib/menu";
 import { clearFailures, endSession, getStaff, hashSecret, normalizeMobile, parseScan, recordFailure, startSession, throttled, verifySecret } from "@/lib/auth";
-import { ALL_ITEMS, ROOMS, biz } from "@/lib/content";
+import { ROOMS, biz } from "@/lib/content";
 
 export type Result = { ok?: boolean; error?: string; message?: string; data?: Record<string, unknown> };
 
@@ -43,8 +46,18 @@ export async function staffLogin(_: Result, f: FormData): Promise<Result> {
     recordFailure(key);
     return { error: "Email or password is incorrect." };
   }
+  if (s.disabled) return { error: "This account has been turned off. Please talk to the owner." };
+  if (s.totpSecret) {
+    const code = str(f, "code", 10);
+    if (!code) return { data: { needCode: true } };
+    if (!verifyTotp(s.totpSecret, code)) {
+      recordFailure(key);
+      return { error: "That code isn’t right. Type the 6 digits your authenticator app shows now.", data: { needCode: true } };
+    }
+  }
   clearFailures(key);
   await startSession(s.id, "staff");
+  await logAudit(s, "Signed in");
   redirect("/admin");
 }
 export async function staffLogout() {
@@ -62,6 +75,7 @@ export async function setBookingStatus(id: string, status: Booking["status"], st
     if (clash.length) return { error: "Another booking is already confirmed for that room and time." };
   }
   await update("bookings", id, { status, staffNote: staffNote?.slice(0, 500) || b.staffNote || null });
+  await logAudit(s, `Booking marked ${status}`, `${b.name} · ${b.room} · ${b.date} ${b.time}`);
   if (status === "confirmed" && b.memberId) await insert("activity", { memberId: b.memberId, type: "booking", label: `Booking confirmed · ${b.room} · ${b.date} ${b.time}`, at: new Date().toISOString(), by: s.name });
   if ((status === "confirmed" || status === "declined") && b.status !== status) {
     const room = ROOMS.find((r) => r.id === b.room)?.short ?? b.room;
@@ -78,7 +92,8 @@ export async function setBookingStatus(id: string, status: Booking["status"], st
 
 /* ---------- inquiries ---------- */
 export async function setInquiryStatus(id: string, status: "open" | "done"): Promise<Result> {
-  await staff();
+  const s = await staff();
+  void logAudit(s, status === "done" ? "Marked an inquiry replied" : "Reopened an inquiry", id);
   await update("inquiries", id, { status });
   refresh();
   return { ok: true };
@@ -112,11 +127,13 @@ export async function approveApplication(id: string): Promise<Result> {
   if (await findOne("members", { mobile: a.mobile })) return { error: "A member with this mobile number already exists." };
   const { m, pin } = await createMember(a, s.name);
   await update("applications", id, { status: "approved", memberId: m.id });
+  await logAudit(s, "Approved a Black Card application", `${m.name} · ${m.cardNo}`);
   refresh();
   return { ok: true, message: `Approved. Card ${m.cardNo} is active.`, data: { cardNo: m.cardNo, pin, name: m.name, mobile: m.mobile } };
 }
 export async function declineApplication(id: string): Promise<Result> {
-  await staff();
+  const s = await staff();
+  void logAudit(s, "Declined a Black Card application", id);
   await update("applications", id, { status: "declined" });
   refresh();
   return { ok: true };
@@ -133,15 +150,17 @@ export async function addMember(_: Result, f: FormData): Promise<Result> {
   if (f.get("paid") !== "on") return { error: "Confirm the ₱2,200 payment was received." };
   if (await findOne("members", { mobile })) return { error: "A member with this mobile number already exists." };
   const { m, pin } = await createMember({ name, mobile, email: str(f, "email", 120) || null, birthday: birthday || null }, s.name);
+  await logAudit(s, "Registered a Black Card member in store", `${name} · ${m.cardNo}`);
   refresh();
   return { ok: true, message: `Card ${m.cardNo} created.`, data: { cardNo: m.cardNo, pin, name, mobile } };
 }
 
 export async function resetPin(memberId: string): Promise<Result> {
-  await staff();
+  const s = await staff();
   const pin = tempPin();
   const m = await update("members", memberId, { pinHash: hashSecret(pin) });
   if (!m) return { error: "Member not found." };
+  await logAudit(s, "Reset a member’s PIN", `${m.name} · ${m.cardNo}`);
   return { ok: true, message: "New temporary PIN created.", data: { pin, cardNo: m.cardNo, name: m.name } };
 }
 
@@ -151,14 +170,16 @@ export async function renewMember(memberId: string): Promise<Result> {
   if (!m) return { error: "Member not found." };
   const base = new Date(Math.max(Date.now(), new Date(m.expiresAt).getTime()));
   await update("members", memberId, { expiresAt: oneYear(base), vouchersLeft: 3, status: "active" });
+  await logAudit(s, "Renewed a Black Card", `${m.name} · ${m.cardNo}`);
   await insert("activity", { memberId, type: "registration", label: "Black Card renewed · ₱2,200 paid · 3 × ₱400 vouchers added", amount: 1200, at: new Date().toISOString(), by: s.name });
   refresh();
   return { ok: true, message: "Renewed for 1 year with 3 fresh vouchers." };
 }
 
 export async function setMemberStatus(memberId: string, status: "active" | "suspended"): Promise<Result> {
-  await staff();
-  await update("members", memberId, { status });
+  const s = await staff();
+  const m = await update("members", memberId, { status });
+  await logAudit(s, status === "suspended" ? "Suspended a Black Card" : "Re-activated a Black Card", m ? `${m.name} · ${m.cardNo}` : memberId);
   refresh();
   return { ok: true };
 }
@@ -225,6 +246,7 @@ export async function recordVisit(_: Result, f: FormData): Promise<Result> {
     const ok = await update("members", m.id, { vouchersLeft: m.vouchersLeft - 1 }, { vouchersLeft: m.vouchersLeft });
     if (!ok) return { error: "The card changed while you were working. Scan it again." };
     await insert("activity", { memberId: m.id, type: "voucher", label: `₱400 voucher used (${m.vouchersLeft - 1} left)`, amount: 400, at: new Date().toISOString(), by: s.name });
+    await logAudit(s, "Used a ₱400 voucher at the counter", `${m.name} · ${m.cardNo}`);
     notes.push("₱400 voucher deducted");
   }
   if (freeDrink) {
@@ -247,20 +269,24 @@ export async function recordVisit(_: Result, f: FormData): Promise<Result> {
 
 /* ---------- menu ---------- */
 export async function saveMenuItem(_: Result, f: FormData): Promise<Result> {
-  await staff();
+  const s = await staff();
   const key = str(f, "key", 160);
-  if (!ALL_ITEMS.some((i) => i.key === key)) return { error: "Unknown item." };
+  const item = (await getAllItems()).find((i) => i.key === key);
+  if (!item) return { error: "Unknown item." };
   const raw = str(f, "price", 8);
   const price = raw === "" ? null : Number(raw);
   if (price !== null && (!Number.isInteger(price) || price < 0 || price > 100000)) return { error: "Price must be a whole number of pesos." };
-  await upsert("menu_overrides", { key, price, available: f.get("available") === "on", hidden: f.get("hidden") === "on", updatedAt: new Date().toISOString() });
+  const cur = await get("menu_overrides", key);
+  await upsert("menu_overrides", { key, price, available: f.get("available") === "on", hidden: f.get("hidden") === "on", imageUrl: cur?.imageUrl ?? null, updatedAt: new Date().toISOString() });
+  await logAudit(s, "Saved a menu item", `${item.name} · ₱${price ?? "—"}${f.get("hidden") === "on" ? " · hidden" : ""}`);
   refresh();
   return { ok: true, message: "Saved." };
 }
 export async function toggleAvailable(key: string, available: boolean): Promise<Result> {
-  await staff();
+  const s = await staff();
   const cur = await get("menu_overrides", key);
-  await upsert("menu_overrides", { key, price: cur?.price ?? null, hidden: cur?.hidden ?? false, available, updatedAt: new Date().toISOString() });
+  await upsert("menu_overrides", { key, price: cur?.price ?? null, hidden: cur?.hidden ?? false, available, imageUrl: cur?.imageUrl ?? null, updatedAt: new Date().toISOString() });
+  void logAudit(s, available ? "Marked an item available" : "Marked an item sold out", key);
   refresh();
   return { ok: true };
 }
@@ -279,6 +305,7 @@ export async function saveSettings(_: Result, f: FormData): Promise<Result> {
     announcement: str(f, "announcement", 200),
     announcementActive: f.get("announcementActive") === "on",
   });
+  await logAudit(s, "Updated the website offer / announcement");
   refresh();
   return { ok: true, message: "Website updated." };
 }
@@ -295,6 +322,7 @@ export async function addStaff(_: Result, f: FormData): Promise<Result> {
   if (password.length < 10) return { error: "Password must be at least 10 characters." };
   if (await findOne("staff", { email })) return { error: "That email already has an account." };
   await insert("staff", { name, email, passwordHash: hashSecret(password), role: "staff" });
+  await logAudit(s, "Added a staff account", `${name} (${email})`);
   refresh();
   return { ok: true, message: `${name} can now sign in.` };
 }
@@ -306,6 +334,7 @@ export async function changeStaffPassword(_: Result, f: FormData): Promise<Resul
   if (!verifySecret(current, s.passwordHash)) return { error: "Current password is incorrect." };
   if (next.length < 10) return { error: "New password must be at least 10 characters." };
   await update("staff", s.id, { passwordHash: hashSecret(next) });
+  await logAudit(s, "Changed own password");
   return { ok: true, message: "Password changed." };
 }
 
@@ -332,6 +361,7 @@ export async function saveSale(_: Result, f: FormData): Promise<Result> {
   const row = { date, dineIn, takeout, delivery, orders, notes, updatedBy: s.name, updatedAt: new Date().toISOString() };
   if (existing) await update("sales", existing.id, row);
   else await insert("sales", row);
+  await logAudit(s, existing ? "Updated daily sales" : "Recorded daily sales", `${date} · ₱${(dineIn + takeout + delivery).toLocaleString()}`);
   refresh();
   return { ok: true, message: `${existing ? "Updated" : "Saved"} ${date}: ₱${(dineIn + takeout + delivery).toLocaleString()} total.` };
 }
@@ -340,7 +370,7 @@ export async function saveSale(_: Result, f: FormData): Promise<Result> {
 const ORDER_FLOW: Record<Order["status"], Order["status"][]> = { new: ["confirmed", "cancelled"], confirmed: ["ready", "cancelled"], ready: ["picked-up", "cancelled"], "picked-up": [], cancelled: [] };
 
 export async function setOrderStatus(id: string, status: Order["status"], priceInput?: string): Promise<Result> {
-  await staff();
+  const me = await staff();
   const o = await get("orders", id);
   if (!o) return { error: "Order not found." };
   if (!ORDER_FLOW[o.status].includes(status)) return { error: `An order that is “${o.status}” can’t be marked “${status}”.` };
@@ -352,6 +382,7 @@ export async function setOrderStatus(id: string, status: Order["status"], priceI
   }
   const ok = await update("orders", id, { status, price }, { status: o.status });
   if (!ok) return { error: "Someone else just changed this order. Refresh and try again." };
+  await logAudit(me, `Cake order marked ${status}`, `${o.ref}${status === "confirmed" ? ` · ₱${price}` : ""}`);
   const what = `${o.qty} × ${o.item}`;
   const pickup = `${dayLabel(o.pickupDate)} at ${fmtTime(o.pickupTime)}`;
   const text: Partial<Record<Order["status"], string>> = {
@@ -366,7 +397,8 @@ export async function setOrderStatus(id: string, status: Order["status"], priceI
 
 /* ---------- Black Card renewal reminders ---------- */
 export async function sendRenewalReminder(memberId: string): Promise<Result> {
-  await staff();
+  const s = await staff();
+  void logAudit(s, "Sent a renewal reminder", memberId);
   const m = await get("members", memberId);
   if (!m) return { error: "Member not found." };
   await remindNow(m);
