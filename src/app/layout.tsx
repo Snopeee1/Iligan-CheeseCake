@@ -4,6 +4,8 @@ import "./globals.css";
 import "./motion.css";
 import { MotionRoot } from "@/components/motion";
 import { INTRO_SCRIPT } from "@/components/Intro";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 const serif = Cormorant_Garamond({ subsets: ["latin"], weight: ["500", "600"], style: ["normal", "italic"], variable: "--font-cormorant", display: "swap" });
 const sans = DM_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-dm", display: "swap" });
@@ -29,6 +31,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <MotionRoot />
         {children}
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

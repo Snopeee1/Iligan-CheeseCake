@@ -5,6 +5,7 @@ import { Logo } from "@/components/ui";
 import { Icon } from "@/components/Icon";
 import { AdminSidebar, AdminTabs } from "@/components/AdminNav";
 import { PinRevealHost } from "@/components/AdminClient";
+import { AdminPulse } from "@/components/AdminExtras";
 import { Dust } from "@/components/motion";
 import { staffLogout } from "@/app/actions/admin";
 import { getStaff } from "@/lib/auth";
@@ -62,6 +63,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <AdminTabs />
         <main className="mx-auto grid max-w-[1280px] gap-6 p-4 md:p-8">{children}</main>
         <PinRevealHost />
+        <AdminPulse />
       </div>
     </div>
   );

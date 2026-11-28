@@ -9,6 +9,7 @@ export const ADMIN_ITEMS: { href: string; label: string; icon: IconName }[] = [
   { href: "/admin/counter", label: "Counter", icon: "scan" },
   { href: "/admin/analytics", label: "Sales & analytics", icon: "chart" },
   { href: "/admin/reservations", label: "Reservations", icon: "cal" },
+  { href: "/admin/orders", label: "Cake orders", icon: "cake" },
   { href: "/admin/members", label: "Black Card", icon: "card" },
   { href: "/admin/inquiries", label: "Inquiries", icon: "inbox" },
   { href: "/admin/menu", label: "Menu", icon: "book" },

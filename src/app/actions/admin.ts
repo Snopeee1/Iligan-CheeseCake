@@ -3,9 +3,12 @@
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { randomInt } from "crypto";
-import { findOne, get, insert, list, update, upsert, type Booking, type Member } from "@/lib/db";
+import { findOne, get, insert, list, update, upsert, type Booking, type Member, type Order } from "@/lib/db";
+import { deliverStaff, notifyGuest } from "@/lib/notify";
+import { remindNow, runRenewalReminders } from "@/lib/reminders";
+import { dayLabel, fmtTime } from "@/lib/format";
 import { clearFailures, endSession, getStaff, hashSecret, normalizeMobile, parseScan, recordFailure, startSession, throttled, verifySecret } from "@/lib/auth";
-import { ALL_ITEMS } from "@/lib/content";
+import { ALL_ITEMS, ROOMS, biz } from "@/lib/content";
 
 export type Result = { ok?: boolean; error?: string; message?: string; data?: Record<string, unknown> };
 
@@ -60,8 +63,17 @@ export async function setBookingStatus(id: string, status: Booking["status"], st
   }
   await update("bookings", id, { status, staffNote: staffNote?.slice(0, 500) || b.staffNote || null });
   if (status === "confirmed" && b.memberId) await insert("activity", { memberId: b.memberId, type: "booking", label: `Booking confirmed · ${b.room} · ${b.date} ${b.time}`, at: new Date().toISOString(), by: s.name });
+  if ((status === "confirmed" || status === "declined") && b.status !== status) {
+    const room = ROOMS.find((r) => r.id === b.room)?.short ?? b.room;
+    const when = `${dayLabel(b.date)} at ${fmtTime(b.time)}`;
+    const text =
+      status === "confirmed"
+        ? `Iligan Cheesecake House: your ${room} booking on ${when} for ${b.guests} guests is CONFIRMED. See you! Questions? Call ${biz.phone}.`
+        : `Iligan Cheesecake House: sorry, we can’t take your ${room} request for ${when}. Please message us on Messenger or call ${biz.phone} and we’ll help you find another date.`;
+    notifyGuest({ contact: b.contact, email: b.email }, status === "confirmed" ? "Your VIP Room booking is confirmed" : "About your VIP Room request", text, { kind: `booking-${status}`, refId: b.id });
+  }
   refresh();
-  return { ok: true };
+  return { ok: true, message: status === "confirmed" || status === "declined" ? "Saved. The guest is being notified." : undefined };
 }
 
 /* ---------- inquiries ---------- */
@@ -322,4 +334,64 @@ export async function saveSale(_: Result, f: FormData): Promise<Result> {
   else await insert("sales", row);
   refresh();
   return { ok: true, message: `${existing ? "Updated" : "Saved"} ${date}: ₱${(dineIn + takeout + delivery).toLocaleString()} total.` };
+}
+
+/* ---------- whole-cake orders ---------- */
+const ORDER_FLOW: Record<Order["status"], Order["status"][]> = { new: ["confirmed", "cancelled"], confirmed: ["ready", "cancelled"], ready: ["picked-up", "cancelled"], "picked-up": [], cancelled: [] };
+
+export async function setOrderStatus(id: string, status: Order["status"], priceInput?: string): Promise<Result> {
+  await staff();
+  const o = await get("orders", id);
+  if (!o) return { error: "Order not found." };
+  if (!ORDER_FLOW[o.status].includes(status)) return { error: `An order that is “${o.status}” can’t be marked “${status}”.` };
+  let price = o.price ?? null;
+  if (status === "confirmed") {
+    const n = Number(String(priceInput ?? "").replace(/[,₱\s]/g, ""));
+    if (!Number.isInteger(n) || n <= 0 || n > 500000) return { error: "Enter the total price in whole pesos before confirming." };
+    price = n;
+  }
+  const ok = await update("orders", id, { status, price }, { status: o.status });
+  if (!ok) return { error: "Someone else just changed this order. Refresh and try again." };
+  const what = `${o.qty} × ${o.item}`;
+  const pickup = `${dayLabel(o.pickupDate)} at ${fmtTime(o.pickupTime)}`;
+  const text: Partial<Record<Order["status"], string>> = {
+    confirmed: `Iligan Cheesecake House: your cake order ${o.ref} (${what}) is CONFIRMED. Total ₱${price?.toLocaleString("en-PH")}. Pickup ${pickup}. Our team will tell you how to pay. Thank you!`,
+    ready: `Iligan Cheesecake House: your cake order ${o.ref} is READY for pickup. Show your order number at the counter. See you!`,
+    cancelled: `Iligan Cheesecake House: your cake order ${o.ref} has been cancelled. Questions? Call ${biz.phone} or message us on Messenger.`,
+  };
+  if (text[status]) notifyGuest({ contact: o.mobile, email: o.email }, `Cake order ${o.ref}`, text[status]!, { kind: `order-${status}`, refId: o.id });
+  refresh();
+  return { ok: true, message: text[status] ? "Saved. The guest is being notified." : "Saved." };
+}
+
+/* ---------- Black Card renewal reminders ---------- */
+export async function sendRenewalReminder(memberId: string): Promise<Result> {
+  await staff();
+  const m = await get("members", memberId);
+  if (!m) return { error: "Member not found." };
+  await remindNow(m);
+  refresh();
+  return { ok: true, message: `Reminder sent to ${m.name}.` };
+}
+export async function sendDueReminders(): Promise<Result> {
+  await staff();
+  const n = await runRenewalReminders();
+  refresh();
+  return { ok: true, message: n ? `${n} reminder${n === 1 ? "" : "s"} sent.` : "No reminders are due right now." };
+}
+
+/* ---------- alerts ---------- */
+export async function sendTestAlert(): Promise<Result> {
+  const s = await staff();
+  await deliverStaff("Test alert from the ICH website", `${s.name} sent this test. If you can read it, new bookings, cake orders, inquiries and Black Card applications will reach you here too.`, { kind: "test" });
+  refresh();
+  return { ok: true, message: "Test sent. Check the list below to see where it went." };
+}
+
+/** Small numbers the admin panel polls to show live "new request" alerts. */
+export async function getAlertCounts(): Promise<{ bookings: number; orders: number; inquiries: number; applications: number } | null> {
+  const s = await getStaff();
+  if (!s) return null;
+  const [b, o, i, a] = await Promise.all([list("bookings", { eq: { status: "pending" } }), list("orders", { eq: { status: "new" } }), list("inquiries", { eq: { status: "open" } }), list("applications", { eq: { status: "new" } })]);
+  return { bookings: b.length, orders: o.length, inquiries: i.length, applications: a.length };
 }

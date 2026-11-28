@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Icon, type IconName } from "@/components/Icon";
-import { AdminTitle } from "@/components/AdminBits";
+import { AdminTitle, Download } from "@/components/AdminBits";
 import { HBars, SalesForm, StackedBars, type Series } from "@/components/Analytics";
 import { Count, Tilt } from "@/components/motion";
 import { d } from "@/components/fx";
@@ -27,7 +27,11 @@ const RANGES = [
 export default function Analytics({ searchParams }: { searchParams: Promise<{ range?: string }> }) {
   return (
     <>
-      <AdminTitle title="Sales & analytics" sub="Record each day’s sales, then see how the café, bookings and the Black Card are doing." />
+      <AdminTitle title="Sales & analytics" sub="Record each day’s sales, then see how the café, bookings and the Black Card are doing.">
+        <Download table="sales" className="btn btn-outline btn-sm">
+          <Icon name="download" size={16} /> Download CSV
+        </Download>
+      </AdminTitle>
       <Suspense fallback={<div className="skeleton h-[700px]" />}>
         <Inner searchParams={searchParams} />
       </Suspense>

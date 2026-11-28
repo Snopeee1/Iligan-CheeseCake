@@ -76,6 +76,21 @@ export type RoomId = (typeof ROOMS)[number]["id"];
 
 export const TIME_SLOTS = ["11:30", "13:00", "15:00", "17:00", "19:00"] as const;
 
+/* ---------- whole-cake pre-orders ---------- */
+export const CAKE_SIZES = [
+  { id: "whole", label: "Whole cake", hint: "one flavour" },
+  { id: "box4", label: "4-in-1 assorted box", hint: "4 flavours" },
+  { id: "box8", label: "8-in-1 assorted box", hint: "8 flavours" },
+] as const;
+export type CakeSize = (typeof CAKE_SIZES)[number]["id"];
+/** Flavours that can be ordered as whole cakes (everything in Signature Cheesecakes). */
+export const CAKE_FLAVOURS = MENU.find((c) => c.id === "signature-cheesecakes")!.groups.flatMap((g) => g.items).map((i) => i.name);
+/** Pickup times during opening hours (11:30 AM – 9:30 PM), every 30 minutes. */
+export const PICKUP_TIMES = Array.from({ length: 20 }, (_, i) => {
+  const m = 11 * 60 + 30 + i * 30;
+  return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+});
+
 export const LINKS = {
   messenger: biz.messenger.url,
   phone: "tel:+63633023635",

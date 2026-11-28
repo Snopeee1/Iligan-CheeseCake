@@ -45,3 +45,6 @@ next-env.d.ts
 !.env.example
 
 .vercel
+
+# local backups (members' personal data)
+/backups/

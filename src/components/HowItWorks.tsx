@@ -39,6 +39,19 @@ const FLOWS: Flow[] = [
     cta: ["Request a date", "/events#book"],
   },
   {
+    id: "cake",
+    icon: "gift",
+    tab: "Order a whole cake",
+    title: "Need a cake for a party? Order ahead.",
+    steps: [
+      { icon: "cake", t: "Choose your cake", d: "A whole cheesecake in one flavour, or an assorted box with 4 or 8 flavours.", link: ["See the flavours", "/menu"] },
+      { icon: "cal", t: "Pick a pickup day", d: "Order on our website at least one day ahead. We’re open Tuesday to Sunday.", link: ["Order a cake", "/order"] },
+      { icon: "chat", t: "We text you the price", d: "Our team confirms your order, the price and how to pay. You get an order number." },
+      { icon: "sparkle", t: "Pick it up fresh", d: "Show your order number at the counter and enjoy the party!" },
+    ],
+    cta: ["Order a cake", "/order"],
+  },
+  {
     id: "card",
     icon: "card",
     tab: "Get the Black Card",
@@ -67,7 +80,7 @@ export function HowItWorks({ initial = "eat", title = true }: { initial?: string
         </div>
       ) : null}
 
-      <div role="tablist" aria-label="What would you like to do?" className="mx-auto mb-8 grid max-w-[860px] gap-3 sm:grid-cols-3">
+      <div role="tablist" aria-label="What would you like to do?" className="mx-auto mb-8 grid max-w-[1080px] gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {FLOWS.map((f) => {
           const sel = f.id === on;
           return (

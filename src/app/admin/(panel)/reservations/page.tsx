@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Empty } from "@/components/ui";
-import { AdminTitle, Card, statusTone } from "@/components/AdminBits";
+import { Icon } from "@/components/Icon";
+import { AdminTitle, Card, statusTone, Download } from "@/components/AdminBits";
 import { BookingActions } from "@/components/AdminClient";
 import { requireStaff } from "@/lib/auth";
 import { list } from "@/lib/db";
@@ -22,7 +23,11 @@ const FILTERS = [
 export default function Reservations({ searchParams }: { searchParams: Promise<{ f?: string }> }) {
   return (
     <>
-      <AdminTitle title="Reservations" sub="VIP Rooms and exclusive bookings. Confirm a request, then message the guest on Messenger or by phone." />
+      <AdminTitle title="Reservations" sub="VIP Rooms and exclusive bookings. Confirm or decline a request: the guest gets a text or email (when set up). You can also message them on Messenger or by phone.">
+        <Download table="bookings" className="btn btn-outline btn-sm">
+          <Icon name="download" size={16} /> Download CSV
+        </Download>
+      </AdminTitle>
       <Suspense fallback={<div className="skeleton h-96" />}>
         <Inner searchParams={searchParams} />
       </Suspense>

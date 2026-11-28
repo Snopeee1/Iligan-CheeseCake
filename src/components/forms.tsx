@@ -2,8 +2,11 @@
 
 import { useActionState, useMemo, useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
-import { applyBlackCard, requestBooking, submitInquiry, type FormState } from "@/app/actions/public";
-import { ROOMS, TIME_SLOTS, peso } from "@/lib/content";
+import Link from "next/link";
+import Script from "next/script";
+import { applyBlackCard, placeCakeOrder, requestBooking, submitInquiry, type FormState } from "@/app/actions/public";
+import { CAKE_FLAVOURS, CAKE_SIZES, PICKUP_TIMES, ROOMS, TIME_SLOTS, peso } from "@/lib/content";
+import { AvailabilityCalendar } from "./AvailabilityCalendar";
 import { Icon } from "./Icon";
 import { fmtTime } from "@/lib/format";
 
@@ -26,9 +29,60 @@ export function Field({ label, name, error, hint, children, className = "" }: { 
   );
 }
 
-const Honeypot = () => (
-  <input type="text" name="company" tabIndex={-1} autoComplete="off" className="absolute -left-[9999px] h-0 w-0 opacity-0" aria-hidden="true" />
-);
+/** Hidden anti-spam fields: a honeypot, the time the form appeared, and Cloudflare Turnstile when it's set up. */
+const TURNSTILE = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+function Honeypot() {
+  return (
+    <>
+      <input type="text" name="company" tabIndex={-1} autoComplete="off" className="absolute -left-[9999px] h-0 w-0 opacity-0" aria-hidden="true" />
+      <input
+        type="hidden"
+        name="_t"
+        ref={(el) => {
+          if (el && !el.value) el.value = String(Date.now());
+        }}
+      />
+    </>
+  );
+}
+export function BotCheck() {
+  if (!TURNSTILE) return null;
+  return (
+    <>
+      <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" strategy="afterInteractive" />
+      <div className="cf-turnstile" data-sitekey={TURNSTILE} data-theme="light" />
+    </>
+  );
+}
+
+/** "I agree to the Privacy Policy": required on every form that collects personal details. */
+export function Consent({ error, checked, dark = false, name = "consent", children }: { error?: string; checked?: boolean; dark?: boolean; name?: string; children?: React.ReactNode }) {
+  return (
+    <label className={`flex items-start gap-2.5 text-sm ${dark ? "text-cream/75" : "text-muted"}`}>
+      <input type="checkbox" name={name} className="mt-1 size-4 flex-none accent-[var(--color-berry)]" defaultChecked={checked} aria-invalid={!!error} />
+      <span>
+        {children ?? "I agree that Iligan Cheesecake House may use my details to reply to this request, as explained in the"}{" "}
+        <Link href="/privacy" target="_blank" className={`font-semibold underline underline-offset-2 ${dark ? "text-gold-light" : "text-berry"}`}>
+          Privacy Policy
+        </Link>
+        .
+        {error ? (
+          <span className="err block" role="alert">
+            {error}
+          </span>
+        ) : null}
+      </span>
+    </label>
+  );
+}
+
+function FormError({ msg }: { msg?: string }) {
+  return msg ? (
+    <p className="bad-msg md:col-span-2" role="alert">
+      {msg}
+    </p>
+  ) : null;
+}
 
 export function Success({ message, onReset }: { message?: string; onReset?: () => void }) {
   return (
@@ -95,6 +149,13 @@ function InquiryInner({ defaultTopic, source, onReset }: { defaultTopic: string;
       <Field label="Message" name="message" className="md:col-span-2">
         <textarea id="message" name="message" className="input" rows={3} placeholder="Tell us about your order or celebration…" defaultValue={v.message} />
       </Field>
+      <div className="md:col-span-2">
+        <Consent error={e.consent} checked={v.consent === "on"} />
+      </div>
+      <FormError msg={e.form} />
+      <div className="md:col-span-2">
+        <BotCheck />
+      </div>
       <div className="flex flex-col items-stretch justify-between gap-4 md:col-span-2 md:flex-row md:items-center">
         <small className="text-xs text-muted">We’ll get back to you on Messenger or by phone. Your details are only used to reply to you.</small>
         <button className="btn btn-berry" disabled={pending}>
@@ -153,6 +214,7 @@ function BookingInner({ member, initialRoom, busy, onReset }: { member?: { name:
           </div>
           {e.room ? <span className="err">{e.room}</span> : null}
         </fieldset>
+        <AvailabilityCalendar room={room} busy={busy} value={date} onPick={setDate} min={minDate} />
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Date" name="date" error={e.date || (monday ? "We’re closed on Mondays." : undefined)}>
             <input id="date" type="date" name="date" min={minDate} className="input" value={date} onChange={(ev) => setDate(ev.target.value)} aria-invalid={!!e.date || monday} required />
@@ -194,6 +256,9 @@ function BookingInner({ member, initialRoom, busy, onReset }: { member?: { name:
             <input id="contact" name="contact" className="input" placeholder="09XX XXX XXXX" defaultValue={v.contact ?? member?.mobile} autoComplete="tel" aria-invalid={!!e.contact} required />
           </Field>
         </div>
+        <Field label="Email" name="email" hint="optional · for your confirmation" error={e.email}>
+          <input id="email" type="email" name="email" className="input" placeholder="name@email.com" defaultValue={v.email} autoComplete="email" aria-invalid={!!e.email} />
+        </Field>
         <Field label="Notes" name="notes" hint="optional">
           <textarea id="notes" name="notes" className="input" rows={3} placeholder="Cake, decorations, special requests…" defaultValue={v.notes} />
         </Field>
@@ -203,6 +268,9 @@ function BookingInner({ member, initialRoom, busy, onReset }: { member?: { name:
             Use one ₱400 voucher on this visit ({member.vouchersLeft} left)
           </label>
         ) : null}
+        <Consent error={e.consent} checked={v.consent === "on"} />
+        <FormError msg={e.form} />
+        <BotCheck />
       </div>
       <aside className="glow-dark sticky top-28 grid gap-3 rounded-3xl p-7 shadow-[var(--shadow-deep)]">
         <div className="eyebrow">Your request</div>
@@ -295,16 +363,129 @@ export function ApplyForm() {
           <input type="hidden" name="birthday" value={mm && dd ? `${mm}-${dd}` : ""} />
         </Field>
       </div>
-      <label className="flex items-start gap-2.5 text-sm text-muted">
-        <input type="checkbox" name="agree" className="mt-1 size-4 accent-[var(--color-berry)]" defaultChecked={v.agree === "on"} />
-        <span>
-          I agree to be contacted about my application. The full Black Card terms will be shared before payment.
-          {e.agree ? <span className="err block">{e.agree}</span> : null}
-        </span>
-      </label>
+      <Consent name="agree" error={e.agree} checked={v.agree === "on"}>
+        I agree to be contacted about my application, I’ve read the{" "}
+        <Link href="/terms#black-card" target="_blank" className="font-semibold text-berry underline underline-offset-2">
+          Black Card terms
+        </Link>{" "}
+        (the full terms are confirmed before payment), and I accept the
+      </Consent>
+      <FormError msg={e.form} />
+      <BotCheck />
       <button className="btn btn-berry justify-self-start" disabled={pending}>
         {pending ? "Sending…" : "Submit application"} <Icon name="arrow" />
       </button>
+    </form>
+  );
+}
+
+/* ---------------- Whole-cake pre-order ---------------- */
+export function CakeOrderForm() {
+  const [key, setKey] = useState(0);
+  return <CakeOrderInner key={key} onReset={() => setKey((k) => k + 1)} />;
+}
+function CakeOrderInner({ onReset }: { onReset: () => void }) {
+  const [state, action, pending] = useActionState(placeCakeOrder, init);
+  const v = state.values ?? {};
+  const e = state.errors ?? {};
+  const today = useMinDate();
+  const minDate = today ? new Date(new Date(`${today}T12:00:00+08:00`).getTime() + 86400_000 + 8 * 3600_000).toISOString().slice(0, 10) : undefined;
+  const [size, setSize] = useState(v.size ?? "whole");
+  const [item, setItem] = useState(v.item ?? CAKE_FLAVOURS[0]);
+  const [qty, setQty] = useState(v.qty ?? "1");
+  const [date, setDate] = useState(v.pickupDate ?? "");
+  const [time, setTime] = useState(v.pickupTime ?? "15:00");
+  const monday = date ? new Date(`${date}T12:00:00+08:00`).getUTCDay() === 1 : false;
+  const sz = CAKE_SIZES.find((x) => x.id === size) ?? CAKE_SIZES[0];
+
+  if (state.ok)
+    return (
+      <div className="panel">
+        <Success message={state.message} onReset={onReset} />
+      </div>
+    );
+
+  return (
+    <form action={action} className="relative grid items-start gap-6 lg:grid-cols-[1fr_380px]" noValidate>
+      <Honeypot />
+      <div className="panel grid gap-5">
+        <fieldset>
+          <legend className="mb-2 text-sm font-semibold">1. What would you like?</legend>
+          <div className="chips">
+            {CAKE_SIZES.map((x) => (
+              <label key={x.id}>
+                <input type="radio" name="size" value={x.id} checked={size === x.id} onChange={() => setSize(x.id)} />
+                <span>
+                  {x.label} · {x.hint}
+                </span>
+              </label>
+            ))}
+          </div>
+          {e.size ? <span className="err">{e.size}</span> : null}
+        </fieldset>
+        {size === "whole" ? (
+          <Field label="2. Flavour" name="item" error={e.item}>
+            <select id="item" name="item" className="input" value={item} onChange={(ev) => setItem(ev.target.value)}>
+              {CAKE_FLAVOURS.map((f) => (
+                <option key={f}>{f}</option>
+              ))}
+            </select>
+          </Field>
+        ) : (
+          <p className="rounded-xl bg-cheesecake/60 px-4 py-3 text-sm">
+            <b>2. Flavours:</b> an assorted box lets you taste different cheesecakes. Write your favourite flavours in the notes, or let our team choose for you.
+          </p>
+        )}
+        <div className="grid gap-4 sm:grid-cols-3">
+          <Field label="3. How many?" name="qty" error={e.qty}>
+            <input id="qty" type="number" name="qty" min={1} max={20} className="input" value={qty} onChange={(ev) => setQty(ev.target.value)} aria-invalid={!!e.qty} />
+          </Field>
+          <Field label="4. Pickup date" name="pickupDate" error={e.pickupDate || (monday ? "We’re closed on Mondays." : undefined)}>
+            <input id="pickupDate" type="date" name="pickupDate" min={minDate} className="input" value={date} onChange={(ev) => setDate(ev.target.value)} aria-invalid={!!e.pickupDate || monday} />
+          </Field>
+          <Field label="Pickup time" name="pickupTime" error={e.pickupTime}>
+            <select id="pickupTime" name="pickupTime" className="input" value={time} onChange={(ev) => setTime(ev.target.value)}>
+              {PICKUP_TIMES.map((t) => (
+                <option key={t} value={t}>
+                  {fmtTime(t)}
+                </option>
+              ))}
+            </select>
+          </Field>
+        </div>
+        <Field label="Message on the cake" name="dedication" hint="optional · up to 60 letters">
+          <input id="dedication" name="dedication" maxLength={60} className="input" placeholder="e.g. Happy 7th Birthday, Mia!" defaultValue={v.dedication} />
+        </Field>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="5. Your name" name="name" error={e.name}>
+            <input id="name" name="name" className="input" placeholder="e.g. Maria Santos" defaultValue={v.name} autoComplete="name" aria-invalid={!!e.name} />
+          </Field>
+          <Field label="Mobile number" name="mobile" error={e.mobile}>
+            <input id="mobile" name="mobile" inputMode="tel" className="input" placeholder="0917 123 4567" defaultValue={v.mobile} autoComplete="tel" aria-invalid={!!e.mobile} />
+          </Field>
+        </div>
+        <Field label="Email" name="email" hint="optional" error={e.email}>
+          <input id="email" type="email" name="email" className="input" placeholder="name@email.com" defaultValue={v.email} autoComplete="email" aria-invalid={!!e.email} />
+        </Field>
+        <Field label="Notes" name="notes" hint="optional">
+          <textarea id="notes" name="notes" className="input" rows={3} placeholder="Flavours for the box, candles, or delivery by Grab or Maxim…" defaultValue={v.notes} />
+        </Field>
+        <Consent error={e.consent} checked={v.consent === "on"} />
+        <FormError msg={e.form} />
+        <BotCheck />
+      </div>
+      <aside className="glow-dark sticky top-28 grid gap-3 rounded-3xl p-7 shadow-[var(--shadow-deep)]">
+        <div className="eyebrow">Your order</div>
+        <h3 className="h3">{size === "whole" ? item : sz.label}</h3>
+        <Row k="Type" v={sz.label} />
+        <Row k="How many" v={qty || "—"} />
+        <Row k="Pickup" v={date ? `${new Date(`${date}T12:00:00+08:00`).toLocaleDateString("en-PH", { weekday: "short", day: "numeric", month: "short" })} · ${fmtTime(time)}` : "Pick a date"} />
+        <Row k="Price" v="We’ll confirm it with you" />
+        <button className="btn btn-gold mt-2" disabled={pending || monday}>
+          {pending ? "Sending…" : "Send my order"} <Icon name="arrow" />
+        </button>
+        <p className="text-xs text-cream/60">Nothing is charged yet. Our team will text you the price and how to pay, then bake your cake fresh for pickup.</p>
+      </aside>
     </form>
   );
 }

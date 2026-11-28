@@ -589,18 +589,21 @@ function Reviews() {
           <div className="grid content-start gap-5">
             <div className="grid grid-cols-2 gap-4">
               {[
-                [String(biz.rating.google), `Google · ${biz.rating.googleCount} reviews`],
-                [biz.rating.foodpanda.toFixed(1), `Foodpanda · ${biz.rating.foodpandaCount} reviews`],
-              ].map(([b, s], i) => (
-                <div key={s} data-reveal="up" style={d(i * 120)} className="lift grid gap-0.5 rounded-[18px] border border-line bg-white px-5 py-[18px]">
+                [String(biz.rating.google), `Google · ${biz.rating.googleCount} reviews`, LINKS.maps],
+                [biz.rating.foodpanda.toFixed(1), `Foodpanda · ${biz.rating.foodpandaCount} reviews`, LINKS.foodpanda],
+              ].map(([b, s, href], i) => (
+                <a key={s} href={href} target="_blank" rel="noopener noreferrer" data-reveal="up" style={d(i * 120)} className="lift grid gap-0.5 rounded-[18px] border border-line bg-white px-5 py-[18px] hover:border-gold">
                   <b className="font-serif text-[40px] leading-[44px] font-semibold">
                     <Count value={b} />
                   </b>
                   <span className="text-sm"><Stars /></span>
-                  <span className="text-xs text-muted">{s}</span>
-                </div>
+                  <span className="flex items-center gap-1 text-xs text-muted">{s} <Icon name="arrow" size={12} /></span>
+                </a>
               ))}
             </div>
+            <a href={LINKS.maps} target="_blank" rel="noopener noreferrer" data-reveal="up" className="btn btn-ink justify-self-start">
+              <Icon name="star" /> Read or write a Google review
+            </a>
             <div data-reveal="up" className="relative overflow-hidden rounded-[18px] border border-line bg-white px-6 py-5">
               <Icon name="award" size={28} className="text-gold-deep" />
               <p className="mt-2 font-serif text-2xl font-semibold">Asian Top Choice 2026</p>

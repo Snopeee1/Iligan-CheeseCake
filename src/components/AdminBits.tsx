@@ -67,3 +67,13 @@ export function Card({ title, action, children, className = "" }: { title?: stri
 }
 
 export const statusTone: Record<string, string> = { pending: "pend", confirmed: "ok", declined: "bad", cancelled: "bad", completed: "mute", new: "pend", approved: "ok", open: "pend", done: "mute", active: "ok", suspended: "bad" };
+
+/** A file download from /admin/export (a plain link: it must not use client-side navigation). */
+export function Download({ table, className = "", children }: { table: string; className?: string; children: React.ReactNode }) {
+  const href = `/admin/export/${table}`;
+  return (
+    <a href={href} download className={className}>
+      {children}
+    </a>
+  );
+}

@@ -49,6 +49,7 @@ export type Booking = {
   occasion: string;
   name: string;
   contact: string;
+  email?: string | null;
   notes?: string | null;
   memberId?: string | null;
   useVoucher: boolean;
@@ -97,6 +98,40 @@ export type Sale = {
   createdAt?: string;
 };
 
+export type Order = {
+  id: string;
+  ref: string; // short code the guest can quote, e.g. ICH-7K2P
+  item: string; // cake flavour or box
+  size: "whole" | "box4" | "box8";
+  qty: number;
+  pickupDate: string; // YYYY-MM-DD
+  pickupTime: string; // HH:MM
+  dedication?: string | null;
+  name: string;
+  mobile: string;
+  email?: string | null;
+  notes?: string | null;
+  price?: number | null; // set by staff when confirming
+  status: "new" | "confirmed" | "ready" | "picked-up" | "cancelled";
+  staffNote?: string | null;
+  createdAt: string;
+};
+
+/** Every alert the site tried to send (to staff or a guest), so nothing is lost if a channel is down. */
+export type Notification = {
+  id: string;
+  audience: "staff" | "guest";
+  channel: "email" | "sms" | "telegram" | "log";
+  to?: string | null;
+  subject: string;
+  body: string;
+  status: "sent" | "failed" | "skipped";
+  error?: string | null;
+  kind?: string | null; // e.g. booking, order, renewal-30
+  refId?: string | null;
+  createdAt: string;
+};
+
 export type Settings = {
   id: number;
   offerHeadline: string;
@@ -116,9 +151,13 @@ type Rows = {
   menu_overrides: MenuOverride;
   settings: Settings;
   sales: Sale;
+  orders: Order;
+  notifications: Notification;
 };
 export type Table = keyof Rows;
-const PK: Record<Table, string> = { members: "id", applications: "id", bookings: "id", inquiries: "id", activity: "id", staff: "id", menu_overrides: "key", settings: "id", sales: "id" };
+const PK: Record<Table, string> = { members: "id", applications: "id", bookings: "id", inquiries: "id", activity: "id", staff: "id", menu_overrides: "key", settings: "id", sales: "id", orders: "id", notifications: "id" };
+
+export const TABLES = Object.keys(PK) as Table[];
 
 export const DEFAULT_SETTINGS: Settings = {
   id: 1,
@@ -147,7 +186,7 @@ function supa() {
 /* ---------- File driver ---------- */
 const FILE = path.join(process.cwd(), "data", "db.json");
 type FileDB = { [K in Table]: Rows[K][] };
-const emptyFile = (): FileDB => ({ members: [], applications: [], bookings: [], inquiries: [], activity: [], staff: [], menu_overrides: [], settings: [DEFAULT_SETTINGS], sales: [] });
+const emptyFile = (): FileDB => ({ members: [], applications: [], bookings: [], inquiries: [], activity: [], staff: [], menu_overrides: [], settings: [DEFAULT_SETTINGS], sales: [], orders: [], notifications: [] });
 let queue: Promise<unknown> = Promise.resolve();
 async function loadFile(): Promise<FileDB> {
   try {
@@ -209,7 +248,7 @@ export async function get<K extends Table>(table: K, key: string | number): Prom
 export async function insert<K extends Table>(table: K, row: Omit<Rows[K], "id" | "createdAt"> & { id?: string; createdAt?: string }): Promise<Rows[K]> {
   const full = { ...row } as Record<string, unknown>;
   if (PK[table] === "id" && table !== "settings" && !full.id) full.id = randomUUID();
-  if (["members", "applications", "bookings", "inquiries", "staff", "sales"].includes(table) && !full.createdAt) full.createdAt = new Date().toISOString();
+  if (["members", "applications", "bookings", "inquiries", "staff", "sales", "orders", "notifications"].includes(table) && !full.createdAt) full.createdAt = new Date().toISOString();
   if (usingSupabase()) {
     const { data, error } = await supa().from(table).insert(mapKeys(full, toSnake)).select().single();
     if (error) throw new Error(`DB insert ${table}: ${error.message}`);

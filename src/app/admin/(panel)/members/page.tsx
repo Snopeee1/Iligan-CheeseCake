@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Empty } from "@/components/ui";
-import { AdminTitle, Card, Stat, statusTone } from "@/components/AdminBits";
+import { AdminTitle, Card, Stat, statusTone, Download } from "@/components/AdminBits";
 import { AddMemberForm, ApplicationActions, MemberActions } from "@/components/AdminClient";
+import { DueRemindersButton, RemindButton } from "@/components/AdminExtras";
+import { Icon } from "@/components/Icon";
 import { requireStaff } from "@/lib/auth";
 import { list } from "@/lib/db";
 import { fmtDate, nowMs } from "@/lib/format";
@@ -13,7 +15,11 @@ export const metadata: Metadata = { title: "Black Card members" };
 export default function Members({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   return (
     <>
-      <AdminTitle title="Black Card members" sub="₱2,200 a year · 3 × ₱400 vouchers · digital card with live QR" />
+      <AdminTitle title="Black Card members" sub="₱2,200 a year · 3 × ₱400 vouchers · digital card with live QR">
+        <Download table="members" className="btn btn-outline btn-sm">
+          <Icon name="download" size={16} /> Download CSV
+        </Download>
+      </AdminTitle>
       <Suspense fallback={<div className="skeleton h-96" />}>
         <Inner searchParams={searchParams} />
       </Suspense>
@@ -29,6 +35,12 @@ async function Inner({ searchParams }: { searchParams: Promise<{ q?: string }> }
   const shown = query ? members.filter((m) => [m.name, m.mobile, m.cardNo].some((v) => v.toLowerCase().includes(query))) : members;
   const active = members.filter((m) => m.status === "active" && new Date(m.expiresAt).getTime() > nowMs());
   const month = new Date(nowMs() + 8 * 3600_000).toISOString().slice(0, 7);
+  const DAY = 86400_000;
+  const renewals = members
+    .filter((m) => m.status === "active")
+    .map((m) => ({ m, left: Math.ceil((new Date(m.expiresAt).getTime() - nowMs()) / DAY) }))
+    .filter((x) => x.left <= 30 && x.left > -30)
+    .sort((a, b) => a.left - b.left);
 
   return (
     <>
@@ -96,6 +108,25 @@ async function Inner({ searchParams }: { searchParams: Promise<{ q?: string }> }
           )}
         </Card>
         <div className="grid gap-6">
+          <Card title={`Renewals due · ${renewals.length}`} action={renewals.length ? <DueRemindersButton /> : undefined}>
+            {renewals.length ? (
+              <ul className="divide-y divide-line">
+                {renewals.map(({ m, left }) => (
+                  <li key={m.id} className="flex items-center justify-between gap-3 px-5 py-3 text-sm">
+                    <span>
+                      <b>{m.name}</b>
+                      <span className={`block text-xs ${left <= 7 ? "font-semibold text-berry" : "text-muted"}`}>
+                        {m.cardNo} · {left > 0 ? `expires in ${left} day${left === 1 ? "" : "s"}` : left === 0 ? "expires today" : `expired ${-left} day${left === -1 ? "" : "s"} ago`}
+                      </span>
+                    </span>
+                    <RemindButton memberId={m.id} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="px-5 pb-5 text-sm text-muted">No cards expire in the next 30 days. Reminders go out automatically 30 days and 7 days before a card expires.</p>
+            )}
+          </Card>
           <Card title={`Applications · ${apps.length}`}>
             {apps.length ? (
               <ul className="divide-y divide-line">

@@ -8,6 +8,7 @@ import { Logo } from "./ui";
 
 const NAV = [
   { href: "/menu", label: "Menu" },
+  { href: "/order", label: "Order a cake" },
   { href: "/black-card", label: "Black Card" },
   { href: "/events", label: "VIP & Events" },
   { href: "/#reviews", label: "Reviews" },

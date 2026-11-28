@@ -36,12 +36,16 @@ export function SiteFooter() {
                 ))}
               </div>
             </div>
-            <FootCol title="Explore" items={[["Menu", "/menu"], ["Black Card", "/black-card"], ["VIP Rooms", "/events"], ["Book the whole place", "/events#exclusive"], ["Quick links", "/card"]]} />
+            <FootCol title="Explore" items={[["Menu", "/menu"], ["Order a whole cake", "/order"], ["Black Card", "/black-card"], ["VIP Rooms", "/events"], ["Book the whole place", "/events#exclusive"], ["Quick links", "/card"]]} />
             <FootCol title="Visit" items={[["Bauhina St. cor. Champaca St.", LINKS.maps], ["San Miguel Village, Pala-o", LINKS.maps], ["Tue–Sun · 11:30am–9:30pm", "/contact"], ["Closed Mondays", "/contact"]]} />
             <FootCol title="Contact" items={[["(063) 302 3635", LINKS.phone], ["Messenger", LINKS.messenger], ["iligancheesecakehouse@gmail.com", LINKS.email], ["Member sign in", "/account"]]} />
           </div>
           <div className="flex flex-col justify-between gap-1.5 pt-6 text-[13px] text-cream/60 md:flex-row">
-            <span>© {2026} Iligan Cheesecake House. All rights reserved.</span>
+            <span>
+              © {2026} Iligan Cheesecake House. All rights reserved. ·{" "}
+              <Link href="/privacy" className="hover:text-gold-light">Privacy</Link> ·{" "}
+              <Link href="/terms" className="hover:text-gold-light">Terms</Link>
+            </span>
             <span>Dine-in · Takeout · Grab · Maxim · Foodpanda</span>
           </div>
         </div>

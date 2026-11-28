@@ -27,12 +27,13 @@ const ACT: Record<string, IconName> = { registration: "card", voucher: "receipt"
 
 async function Inner() {
   const s = await requireStaff();
-  const [bookings, inquiries, apps, members, activity] = await Promise.all([
+  const [bookings, inquiries, apps, members, activity, orders] = await Promise.all([
     list("bookings", { order: ["date", "asc"] }),
     list("inquiries", { order: ["createdAt", "desc"] }),
     list("applications", { eq: { status: "new" }, order: ["createdAt", "desc"] }),
     list("members"),
     list("activity", { order: ["at", "desc"], limit: 200 }),
+    list("orders", { eq: { status: "new" } }),
   ]);
   const now = nowMs();
   const today = todayPH();
@@ -83,8 +84,8 @@ async function Inner() {
               {greet}, <em className="gold-text">{s.name.split(" ")[0]}</em>
             </h1>
             <p className="fade-up mt-2 text-cream/70" style={{ animationDelay: "200ms" }}>
-              {pending.length || open.length || apps.length
-                ? `You have ${[pending.length && `${pending.length} booking request${pending.length > 1 ? "s" : ""}`, open.length && `${open.length} inquir${open.length > 1 ? "ies" : "y"}`, apps.length && `${apps.length} Black Card application${apps.length > 1 ? "s" : ""}`].filter(Boolean).join(", ")} waiting.`
+              {pending.length || open.length || apps.length || orders.length
+                ? `You have ${[pending.length && `${pending.length} booking request${pending.length > 1 ? "s" : ""}`, orders.length && `${orders.length} cake order${orders.length > 1 ? "s" : ""}`, open.length && `${open.length} inquir${open.length > 1 ? "ies" : "y"}`, apps.length && `${apps.length} Black Card application${apps.length > 1 ? "s" : ""}`].filter(Boolean).join(", ")} waiting.`
                 : "Everything is handled. Enjoy a calm service today."}
             </p>
           </div>
@@ -94,6 +95,9 @@ async function Inner() {
             </Link>
             <Link href="/admin/reservations" className="btn btn-outline">
               <Icon name="cal" /> Reservations
+            </Link>
+            <Link href="/admin/orders" className="btn btn-outline">
+              <Icon name="cake" /> Cake orders{orders.length ? ` · ${orders.length}` : ""}
             </Link>
           </div>
         </div>

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Icon } from "@/components/Icon";
 import { Empty } from "@/components/ui";
-import { AdminTitle, Card } from "@/components/AdminBits";
+import { AdminTitle, Card, Download } from "@/components/AdminBits";
 import { InquiryToggle } from "@/components/AdminClient";
 import { requireStaff } from "@/lib/auth";
 import { list } from "@/lib/db";
@@ -14,7 +14,11 @@ export const metadata: Metadata = { title: "Inquiries" };
 export default function Inquiries({ searchParams }: { searchParams: Promise<{ f?: string }> }) {
   return (
     <>
-      <AdminTitle title="Inquiries" sub="Messages from the website and the calling-card page. Reply on Messenger or by phone, then mark them replied." />
+      <AdminTitle title="Inquiries" sub="Messages from the website and the calling-card page. Reply on Messenger or by phone, then mark them replied.">
+        <Download table="inquiries" className="btn btn-outline btn-sm">
+          <Icon name="download" size={16} /> Download CSV
+        </Download>
+      </AdminTitle>
       <Suspense fallback={<div className="skeleton h-96" />}>
         <Inner searchParams={searchParams} />
       </Suspense>
