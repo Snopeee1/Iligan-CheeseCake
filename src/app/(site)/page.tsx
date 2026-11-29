@@ -6,13 +6,12 @@ import { Coupon, LiveCoupon } from "@/components/Offer";
 import { InquiryForm } from "@/components/forms";
 import { ContactCards, MapEmbed } from "@/components/Contact";
 import { BC_BENEFITS } from "@/components/BlackCardBits";
-import { BlackCard3D, Tilt } from "@/components/motion";
+import { BlackCard3D } from "@/components/motion";
 import { d, Marquee, RevealHead } from "@/components/fx";
-import { GalleryLightbox } from "@/components/GalleryLightbox";
 import { biz, LINKS, peso, ROOMS } from "@/lib/content";
 import { getLiveItems } from "@/lib/menu";
 import { RestaurantJsonLd } from "@/components/RestaurantJsonLd";
-import { FairyLights, IvyGarland } from "@/components/decor";
+import { FairyLights } from "@/components/decor";
 import { HowItWorks } from "@/components/HowItWorks";
 
 export default function Home() {
@@ -21,13 +20,15 @@ export default function Home() {
       <RestaurantJsonLd />
       <Hero />
       <Ribbon />
-      <div className="wrap pt-12 md:pt-20" data-reveal="up">
+      <Heritage />
+      <div className="wrap pt-4 md:pt-8" data-reveal="up">
         <Suspense fallback={<Coupon />}>
           <LiveCoupon />
         </Suspense>
       </div>
       <Suspense fallback={<div className="wrap sec"><div className="skeleton h-[560px]" /></div>}>
         <Cheesecakes />
+        <BakedInHouse />
         <Kitchen />
       </Suspense>
       <section className="sec !pt-0" id="how-it-works">
@@ -37,10 +38,8 @@ export default function Home() {
       </section>
       <BlackCardSection />
       <Rooms />
-      <WholeCakes />
       <Reviews />
-      <Inside />
-      <About />
+      <Chapters />
       <Visit />
     </>
   );
@@ -55,59 +54,50 @@ function Hero() {
     ["truck", "Dine-in · Takeout", "Grab · Maxim · Foodpanda"],
   ];
   return (
-    <section className="relative overflow-hidden bg-stone">
-      <div className="wrap relative grid items-center gap-10 pt-10 pb-14 md:pt-16 lg:grid-cols-[minmax(0,560px)_1fr] lg:gap-16 lg:pb-20">
-        <div className="fade-up">
-          <div className="eyebrow flex items-center gap-3 before:h-px before:w-10 before:bg-gold">Cheesecake Café &amp; Restaurant · Iligan City</div>
-          <h1 className="h1 my-5 text-espresso md:my-6">
-            Because Life is so <em>Cheesy!</em>
-          </h1>
-          <p className="lead max-w-[520px]">
-            Handcrafted Signature Cheesecakes, Artisan Pastas and Signature Rice Entrées, served in our European-inspired café in San Miguel Village, Pala-o. Since 2016.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link className="btn btn-berry flex-1 sm:flex-none" href="/menu">
-              View the menu <Icon name="arrow" />
-            </Link>
-            <Link className="btn btn-outline flex-1 sm:flex-none" href="/events">
-              Reserve a VIP Room
-            </Link>
-          </div>
-          <dl className="mt-10 grid max-w-[520px] grid-cols-2 gap-x-6 gap-y-5 border-t border-line pt-6">
-            {facts.map(([icon, a, b]) => (
-              <div key={a} className="flex items-start gap-2.5">
-                <Icon name={icon} size={18} className="mt-0.5 shrink-0 text-gold-deep" />
-                <div>
-                  <dt className="text-sm font-semibold text-ink">{a}</dt>
-                  <dd className="text-xs text-muted">{b}</dd>
-                </div>
-              </div>
-            ))}
-          </dl>
-        </div>
-
-        <div className="relative mx-auto h-[460px] w-full max-w-[380px] sm:h-[520px] lg:mr-0 lg:h-[600px] lg:max-w-[520px]">
-          <div className="fade-up absolute top-0 right-0 h-[88%] w-[78%]" style={{ animationDelay: "100ms" }}>
-            <Tilt max={6} className="size-full">
-              <div className="frame arch size-full">
-                <Photo name="cake-basque-slice" alt="A slice of Basque Golden Creamy Cheesecake in the dining hall" eager sizes="(max-width: 1024px) 300px, 420px" className="arch size-full" />
-              </div>
-            </Tilt>
-          </div>
-          <div className="fade-up absolute bottom-0 left-0 w-[46%]" style={{ animationDelay: "250ms" }}>
-            <div className="frame float-y rotate-[-3deg]">
-              <Photo name="room-family" alt="The Family Room, set for a celebration" sizes="240px" className="aspect-[4/3]" />
+    <section className="bg-stone pt-4 pb-10 md:pt-6 md:pb-14">
+      <div className="wrap">
+        <div className="relative grid overflow-hidden rounded-[28px] border border-line bg-paper lg:grid-cols-[1fr_1.05fr]">
+          <div className="fade-up relative z-[1] grid content-center gap-6 px-6 py-10 md:px-12 md:py-14 lg:py-20 lg:pr-4">
+            <div className="eyebrow flex items-center gap-3 before:h-px before:w-10 before:bg-gold">Iligan City · Since 2016</div>
+            <h1 className="text-espresso">
+              <span className="block font-sans text-[13px] font-semibold tracking-[.32em] text-berry uppercase md:text-sm">The house of</span>
+              <span className="caps-title mt-2 block">Signature</span>
+              <em className="block font-serif text-[clamp(52px,7.4vw,104px)] leading-[.95] text-berry">Cheesecakes</em>
+            </h1>
+            <p className="lead max-w-[460px]">Handcrafted daily, with artisan pastas and signature rice entrées in our European-inspired café in Pala-o. Because life is so cheesy!</p>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+              <Link className="btn btn-berry" href="/menu">
+                View the menu <Icon name="arrow" />
+              </Link>
+              <Link className="u-link text-sm font-semibold tracking-[.14em] text-ink uppercase" href="/events">
+                Reserve a VIP Room
+              </Link>
             </div>
+            <dl className="mt-2 grid max-w-[480px] grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-5">
+              {facts.map(([icon, a, b]) => (
+                <div key={a} className="flex items-start gap-2.5">
+                  <Icon name={icon} size={18} className="mt-0.5 shrink-0 text-gold-deep" />
+                  <div>
+                    <dt className="text-sm font-semibold text-ink">{a}</dt>
+                    <dd className="text-xs text-muted">{b}</dd>
+                  </div>
+                </div>
+              ))}
+            </dl>
           </div>
-          <div className="fade-up absolute top-[6%] left-[2%] grid size-[92px] place-content-center rounded-full bg-berry text-center leading-tight text-cream shadow-[0_14px_28px_-12px_rgba(143,58,34,.8)] ring-4 ring-stone md:size-[108px]" style={{ animationDelay: "350ms" }}>
-            <small className="text-[10px] font-semibold tracking-[.2em] uppercase opacity-80">Since</small>
-            <b className="font-serif text-2xl md:text-3xl">2016</b>
+          <div className="relative min-h-[380px] sm:min-h-[460px] lg:min-h-0">
+            <Photo name="cake-basque-slice" alt="A slice of Basque Golden Creamy Cheesecake in the dining hall" eager sizes="(max-width: 1024px) 100vw, 640px" className="!absolute inset-0" />
+            <div className="stamp absolute top-5 left-5 bg-paper/95 text-berry md:top-8 md:left-8 lg:-left-14 lg:top-1/2 lg:-translate-y-1/2">
+              Since
+              <b>2016</b>
+              Iligan
+            </div>
+            <figure className="absolute right-4 bottom-4 hidden w-[240px] gap-1.5 rounded-2xl bg-paper/95 px-4 py-3.5 shadow-[var(--shadow-soft)] sm:grid md:right-6 md:bottom-6">
+              <span className="text-[13px]"><Stars /></span>
+              <blockquote className="font-serif text-[16px] leading-[21px] italic">“one of the best cheesecakes! must visit when in iligan!!”</blockquote>
+              <figcaption className="text-xs text-muted">Gyle · Google review</figcaption>
+            </figure>
           </div>
-          <figure className="fade-up absolute right-[-4px] bottom-[6%] hidden w-[230px] gap-1.5 rounded-2xl border border-line bg-paper px-4 py-3.5 shadow-[var(--shadow-soft)] sm:grid" style={{ animationDelay: "450ms" }}>
-            <span className="text-[13px]"><Stars /></span>
-            <blockquote className="font-serif text-[16px] leading-[21px] italic">“one of the best cheesecakes! must visit when in iligan!!”</blockquote>
-            <figcaption className="text-xs text-muted">Gyle · Google review</figcaption>
-          </figure>
         </div>
       </div>
     </section>
@@ -130,6 +120,42 @@ function Ribbon() {
   );
 }
 
+/* ------------------------------------------------------------- HERITAGE */
+function Heritage() {
+  const wall = [
+    { img: "storefront-sign-01", cap: "Our storefront, Pala-o", tilt: "-3deg", cls: "aspect-[4/3]" },
+    { img: "room-family-sign", cap: "The Family Room", tilt: "2deg", cls: "aspect-[3/4]" },
+    { img: "interior-counter-01", cap: "The cake counter", tilt: "-1.5deg", cls: "aspect-[3/4]" },
+    { img: "room-family-door", cap: "Etched glass, VIP Room 1", tilt: "3deg", cls: "aspect-[4/3]" },
+  ];
+  return (
+    <section className="relative overflow-hidden border-y border-line bg-cheesecake/50 py-14 md:py-20">
+      <div className="wrap">
+        <div className="mb-10 flex flex-col items-center gap-4 text-center md:mb-14">
+          <span className="stamp text-gold-deep !w-[96px] !rotate-[-6deg]">
+            Est.
+            <b>2016</b>
+          </span>
+          <h2 className="caps-sm text-espresso">An Iligan original since 2016</h2>
+          <Link href="/story" className="u-link text-sm font-semibold tracking-[.14em] text-berry uppercase">
+            See our story
+          </Link>
+        </div>
+        <div className="rail -mx-[var(--pad)] grid auto-cols-[62%] grid-flow-col items-center gap-6 px-[var(--pad)] pb-4 sm:auto-cols-[40%] lg:mx-0 lg:grid-flow-row lg:grid-cols-4 lg:gap-8 lg:overflow-visible lg:p-0">
+          {wall.map((w, i) => (
+            <figure key={w.img} data-reveal="up" style={d(i * 70)} className="grid gap-3">
+              <div className="hung" style={{ transform: `rotate(${w.tilt})` }}>
+                <Photo name={w.img} alt={w.cap} sizes="(max-width:1024px) 60vw, 300px" className={w.cls} />
+              </div>
+              <figcaption className="text-center font-serif text-[17px] text-ink italic">{w.cap}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /* ---------------------------------------------------------- CHEESECAKES */
 const CAKES = [
   { name: "Basque Golden Creamy Cheesecake", img: "cake-basque-slice", tag: "Signature" },
@@ -147,7 +173,7 @@ async function Cheesecakes() {
     <section className="sec" id="menu">
       <div className="wrap">
         <div className="head-row">
-          <RevealHead align="left" eyebrow="Fresh from our kitchen" parts={[{ t: "Our signature" }, { t: "cheesecakes", em: true }]} lead="Baked in-house and sliced to order. Enjoy a slice with coffee, or take a whole cake home." className="!m-0" />
+          <RevealHead align="left" eyebrow="Handcrafted daily" parts={[{ t: "Our signature" }, { t: "cheesecakes", em: true }]} lead="Enjoy a slice with coffee, or take a whole cake home for the table." className="!m-0" />
           <Link className="btn btn-ink" href="/menu">
             Full menu · {items.length} items <Icon name="arrow" />
           </Link>
@@ -177,6 +203,54 @@ async function Cheesecakes() {
               </article>
             );
           })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------ HANDCRAFTED DAILY */
+function BakedInHouse() {
+  return (
+    <section className="sec !pt-0">
+      <div className="wrap grid items-center gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
+        <div className="relative order-last lg:order-first" data-reveal="up">
+          <div className="frame arch mx-auto max-w-[460px]">
+            <Photo name="cake-basque-whole" alt="A whole Basque cheesecake on a cake stand with a slice in front" sizes="(max-width:1024px) 90vw, 460px" className="arch aspect-[4/5]" />
+          </div>
+          <span className="stamp absolute top-4 right-2 bg-paper text-berry sm:right-8 lg:-right-4">
+            Hand
+            <b>crafted</b>
+            daily
+          </span>
+        </div>
+        <div>
+          <div className="eyebrow">Our cheesecakes</div>
+          <h2 className="mt-3 mb-5 text-espresso">
+            <span className="caps-sm block">Handcrafted,</span>
+            <em className="font-serif text-[clamp(40px,4.6vw,60px)] leading-[1.05] text-berry">every day</em>
+          </h2>
+          <p className="lead">Every Signature Cheesecake is handcrafted daily. Enjoy a slice with coffee in the café, or take a whole cake home for the table.</p>
+          <dl className="mt-8 grid gap-0 border-y border-line">
+            {[
+              ["Premium cream cheese", "Our Basque is baked to a deep golden finish for a caramelized outside and a creamy middle."],
+              ["A flavour for everyone", "From Oreo and Lotus Biscoff to Strawberry, Red Velvet and Black Forest."],
+              ["Whole cakes & assorted boxes", "A whole cake in one flavour, or a 4-in-1 or 8-in-1 box. Order a day ahead."],
+            ].map(([a, b]) => (
+              <div key={a} className="grid gap-1 border-t border-line py-4 first:border-0 sm:grid-cols-[220px_1fr] sm:gap-6">
+                <dt className="font-serif text-xl text-ink">{a}</dt>
+                <dd className="text-[15px] text-muted">{b}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+            <Link className="btn btn-berry" href="/order">
+              Order a whole cake <Icon name="arrow" />
+            </Link>
+            <Link className="u-link text-sm font-semibold tracking-[.14em] text-ink uppercase" href="/menu#signature-cheesecakes">
+              See every flavour
+            </Link>
+          </div>
         </div>
       </div>
     </section>
@@ -335,36 +409,6 @@ function Rooms() {
   );
 }
 
-/* ---------------------------------------------------------- WHOLE CAKES */
-function WholeCakes() {
-  return (
-    <section className="sec !pt-0">
-      <div className="wrap">
-        <div data-reveal="up" className="grid items-center gap-8 rounded-[22px] border border-line bg-cheesecake/60 p-5 md:grid-cols-[380px_1fr] md:gap-12 md:p-8">
-          <div className="frame rotate-[-1.5deg] transition duration-500 hover:rotate-0">
-            <Photo name="cake-assorted-box" alt="An assorted box of cheesecake slices" sizes="380px" className="aspect-[4/3.6]" />
-          </div>
-          <div className="grid gap-3">
-            <div className="eyebrow">For the table at home</div>
-            <h2 className="h3">
-              Whole cheesecakes &amp; <em>assorted boxes</em>
-            </h2>
-            <p className="text-muted">Take home a whole cake or mix flavours in a 4-in-1 or 8-in-1 box, perfect for birthdays, pasalubong and parties. Order a day ahead and pick it up fresh.</p>
-            <div className="flex flex-wrap gap-3 pt-1">
-              <Link className="btn btn-berry" href="/order">
-                Order a whole cake <Icon name="arrow" />
-              </Link>
-              <Link className="btn btn-white" href="/menu">
-                See the flavours
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 /* -------------------------------------------------------------- REVIEWS */
 function Reviews() {
   const ago: Record<string, string> = { Riamaika: "6 months ago", Nathan: "5 months ago", Sittie: "a year ago", Jeff: "3 months ago", Gyle: "recently", Vien: "2 years ago" };
@@ -420,70 +464,25 @@ function Reviews() {
   );
 }
 
-/* --------------------------------------------------------------- INSIDE */
-function Inside() {
-  return (
-    <section className="sec">
-      <div className="wrap">
-        <div className="head-row">
-          <RevealHead align="left" eyebrow="Inside the House" parts={[{ t: "A little piece of" }, { t: "Europe in Iligan", em: true }]} lead="Stone walls, ivy, fairy lights and gold-framed paintings. Tap a photo to see it bigger." className="!m-0" />
-          <a className="btn btn-ink" href={LINKS.facebook} target="_blank" rel="noopener noreferrer">
-            More on Facebook <Icon name="arrow" />
-          </a>
-        </div>
-        <GalleryLightbox
-          items={[
-            { img: "room-hall-02", cap: "Seminar Room", cls: "col-span-2 md:col-span-1 md:row-span-2" },
-            { img: "room-family-door", cap: "The Family Room" },
-            { img: "room-family-sign", cap: "Family Room wall", cls: "md:col-start-3 md:row-span-2 md:row-start-1" },
-            { img: "room-corporate-02", cap: "The Corporate Room" },
-          ]}
-        />
-      </div>
-    </section>
-  );
-}
-
-/* ---------------------------------------------------------------- ABOUT */
-function About() {
-  const chips: [IconName, string][] = [
-    ["check", "Unlimited Golden Honey Buns with selected meals"],
-    ["truck", "Dine-in · Takeout · Grab, Maxim & Foodpanda"],
-    ["leaf", "Pork-free kitchen"],
-    ["award", "Asian Top Choice 2026"],
+/* ------------------------------------------------------------- CHAPTERS */
+function Chapters() {
+  const ch = [
+    { img: "room-hall-02", t: "The House", sub: "Our story since 2016", href: "/story" },
+    { img: "cake-assorted-box", t: "Iconic creations", sub: "Signature cheesecakes & more", href: "/menu" },
+    { img: "room-family", t: "Experiences", sub: "VIP Rooms & celebrations", href: "/events" },
   ];
   return (
-    <section className="sec relative overflow-hidden border-t border-line bg-paper" id="about">
-      <IvyGarland className="absolute inset-x-0 top-0 -translate-y-1/2" />
-      <div className="wrap relative grid items-center gap-12 lg:grid-cols-[460px_1fr] lg:gap-20">
-        <div className="relative mx-auto h-[440px] w-full max-w-[420px] md:h-[540px]">
-          <div data-reveal="up" className="frame arch absolute top-0 left-0 h-[86%] w-[74%]">
-            <Photo name="interior-counter-01" alt="The counter with the Iligan Cheesecake House sign" sizes="320px" className="arch size-full" />
+    <section aria-label="Discover the house" className="grid md:grid-cols-3">
+      {ch.map((c) => (
+        <Link key={c.href} href={c.href} className="chapter group min-h-[380px] md:min-h-[560px]">
+          <Photo name={c.img} alt="" sizes="(max-width:768px) 100vw, 34vw" className="zoom-img" />
+          <div className="grid justify-items-center gap-4 px-6">
+            <span className="text-xs font-semibold tracking-[.3em] text-gold-light uppercase">{c.sub}</span>
+            <h2 className="caps-sm">{c.t}</h2>
+            <span className="btn-paper mt-2 inline-flex items-center transition group-hover:-translate-y-0.5">Discover</span>
           </div>
-          <div data-reveal="up" style={d(120)} className="frame absolute right-0 bottom-0 w-[50%] rotate-[3deg]">
-            <Photo name="storefront-sign-01" alt="The storefront sign" sizes="220px" className="aspect-[4/3]" />
-          </div>
-        </div>
-        <div>
-          <div className="eyebrow">Our story</div>
-          <h2 className="h2 mt-4 mb-6">
-            Proudly Iligan, <em>made to be shared</em>
-          </h2>
-          <p className="lead">
-            Iligan Cheesecake House is a cheesecake café and restaurant in San Miguel Village, Pala-o. We bake handcrafted Signature Cheesecakes and serve Artisan Pastas and Signature Rice Entrées in a European-inspired space: brick walls, paintings and garden seating.
-          </p>
-          <p className="lead mt-4">Whether it’s a simple coffee date, family bonding or a special celebration, we’re here to make every visit memorable.</p>
-          <div className="mt-7 flex flex-wrap gap-2.5">
-            {chips.map(([i, t]) => (
-              <span key={t} className="inline-flex items-center gap-2 rounded-full border border-line bg-stone px-3.5 py-2 text-sm">
-                <Icon name={i} size={16} className="text-gold-deep" />
-                {t}
-              </span>
-            ))}
-          </div>
-          <p className="mt-8 font-serif text-[28px] leading-9 text-berry italic">“Because Life is so Cheesy!”</p>
-        </div>
-      </div>
+        </Link>
+      ))}
     </section>
   );
 }

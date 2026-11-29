@@ -7,14 +7,18 @@ import { Icon } from "./Icon";
 import { Logo } from "./ui";
 import { LangSwitch, useT } from "./Lang";
 
-const NAV = [
+// Logo in the middle, links split either side (like a shop sign over the door).
+const NAV_L = [
   { href: "/menu", label: "Menu" },
   { href: "/order", label: "Order a cake" },
   { href: "/black-card", label: "Black Card" },
+];
+const NAV_R = [
   { href: "/events", label: "VIP & Events" },
-  { href: "/#reviews", label: "Reviews" },
+  { href: "/story", label: "Our Story" },
   { href: "/contact", label: "Contact" },
 ];
+const NAV = [...NAV_L, ...NAV_R, { href: "/#reviews", label: "Reviews" }];
 
 export function SiteHeader() {
   const path = usePathname();
@@ -74,26 +78,27 @@ export function SiteHeader() {
         </div>
       </div>
       <header ref={hdr} className="hdr sticky top-0 z-40 border-b border-gold/25 bg-walnut">
-        <div className="wrap flex h-[68px] items-center justify-between md:h-[84px]">
-          <Logo priority />
-          <nav aria-label="Main" className="hidden items-center gap-6 text-[15px] font-semibold whitespace-nowrap text-cream lg:flex xl:gap-9">
-            {NAV.map((n) => {
-              const on = n.href === path || (n.href !== "/" && !n.href.includes("#") && path.startsWith(n.href));
-              return (
-                <Link key={n.href} href={n.href} className="navlink py-1.5 transition-colors hover:text-gold-light" aria-current={on ? "page" : undefined}>
-                  {t(n.label)}
-                </Link>
-              );
-            })}
-          </nav>
-          <div className="flex items-center gap-3">
-            <Link href="/contact#inquire" className="btn btn-gold hidden !px-5 !py-3 whitespace-nowrap sm:inline-flex" aria-label={t("Order or Ask Us")}>
-              <Icon name="chat" />
-              <span className="lg:hidden xl:inline">{t("Order or Ask Us")}</span>
-            </Link>
+        <div className="wrap grid h-[68px] grid-cols-[1fr_auto_1fr] items-center gap-4 md:h-[84px]">
+          <div className="flex items-center justify-self-start">
             <button type="button" onClick={() => setOpen(true)} className="grid size-[42px] place-items-center rounded-xl border border-gold/40 text-gold-light lg:hidden" aria-label={t("Open menu")} aria-expanded={open}>
               <Icon name="menu" />
             </button>
+            <nav aria-label="Main" className="hidden items-center gap-6 text-[15px] font-semibold whitespace-nowrap text-cream lg:flex xl:gap-8">
+              {NAV_L.map((n) => (
+                <NavLink key={n.href} href={n.href} path={path} label={t(n.label)} />
+              ))}
+            </nav>
+          </div>
+          <Logo priority />
+          <div className="flex items-center gap-6 justify-self-end xl:gap-8">
+            <nav aria-label="More" className="hidden items-center gap-6 text-[15px] font-semibold whitespace-nowrap text-cream lg:flex xl:gap-8">
+              {NAV_R.map((n) => (
+                <NavLink key={n.href} href={n.href} path={path} label={t(n.label)} />
+              ))}
+            </nav>
+            <Link href="/contact#inquire" className="grid size-[42px] place-items-center rounded-full bg-gold text-espresso transition hover:-translate-y-0.5" aria-label={t("Order or Ask Us")} title={t("Order or Ask Us")}>
+              <Icon name="chat" />
+            </Link>
           </div>
         </div>
       </header>
@@ -133,5 +138,14 @@ export function SiteHeader() {
         </div>
       ) : null}
     </>
+  );
+}
+
+function NavLink({ href, path, label }: { href: string; path: string; label: string }) {
+  const on = href === path || (href !== "/" && !href.includes("#") && path.startsWith(href));
+  return (
+    <Link href={href} className="navlink py-1.5 transition-colors hover:text-gold-light" aria-current={on ? "page" : undefined}>
+      {label}
+    </Link>
   );
 }

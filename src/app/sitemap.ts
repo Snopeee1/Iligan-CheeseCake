@@ -10,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/black-card", priority: 0.8, changeFrequency: "monthly" },
     { path: "/events", priority: 0.8, changeFrequency: "monthly" },
     { path: "/order", priority: 0.8, changeFrequency: "monthly" },
+    { path: "/story", priority: 0.7, changeFrequency: "monthly" },
     { path: "/contact", priority: 0.7, changeFrequency: "monthly" },
     { path: "/privacy", priority: 0.2, changeFrequency: "monthly" },
     { path: "/terms", priority: 0.2, changeFrequency: "monthly" },

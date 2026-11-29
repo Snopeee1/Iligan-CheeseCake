@@ -24,6 +24,7 @@ const D: Record<string, Entry> = {
   Menu: { fil: "Menu", ceb: "Menu" },
   "Order a cake": { fil: "Umorder ng cake", ceb: "Pag-order og cake" },
   "VIP & Events": { fil: "VIP at Events", ceb: "VIP ug Events" },
+  "Our Story": { fil: "Ang Aming Kuwento", ceb: "Among Istorya" },
   Reviews: { fil: "Mga Review", ceb: "Mga Review" },
   Contact: { fil: "Kontak", ceb: "Kontak" },
   Home: { fil: "Home", ceb: "Home" },

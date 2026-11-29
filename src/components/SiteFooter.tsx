@@ -37,7 +37,7 @@ export function SiteFooter() {
                 ))}
               </div>
             </div>
-            <FootCol title="Explore" items={[["Menu", "/menu"], ["Order a whole cake", "/order"], ["Black Card", "/black-card"], ["VIP Rooms", "/events"], ["Book the whole place", "/events#exclusive"], ["Quick links", "/card"]]} />
+            <FootCol title="Explore" items={[["Menu", "/menu"], ["Order a whole cake", "/order"], ["Black Card", "/black-card"], ["VIP Rooms", "/events"], ["Our Story", "/story"], ["Book the whole place", "/events#exclusive"], ["Quick links", "/card"]]} />
             <FootCol title="Visit" items={[["Bauhina St. cor. Champaca St.", LINKS.maps], ["San Miguel Village, Pala-o", LINKS.maps], ["Tue–Sun · 11:30am–9:30pm", "/contact"], ["Closed Mondays", "/contact"]]} />
             <FootCol title="Contact" items={[["(063) 302 3635", LINKS.phone], ["Messenger", LINKS.messenger], ["iligancheesecakehouse@gmail.com", LINKS.email], ["Member sign in", "/account"]]} />
           </div>
