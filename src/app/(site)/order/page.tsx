@@ -29,7 +29,7 @@ export default function OrderPage() {
           </>
         }
         lead="Birthdays, anniversaries, thank-you gifts: order a whole cheesecake or an assorted box, then pick it up fresh from the store."
-        aside={<div className="frame ml-auto max-w-[480px] rotate-[-1.5deg]"><Photo name="cake-assorted-box" alt="An assorted box of cheesecake slices" eager sizes="480px" className="h-[360px]" /></div>}
+        aside={<div className="frame ml-auto max-w-[400px] rotate-[-1.5deg]"><Photo name="cake-assorted-box" alt="An assorted box of cheesecake slices" eager sizes="400px" className="aspect-[4/5]" /></div>}
       >
         <div className="mt-8 flex flex-wrap gap-3">
           <a href="#order" className="btn btn-gold">

@@ -28,7 +28,7 @@ export function GalleryLightbox({ items }: { items: GItem[] }) {
 
   return (
     <>
-      <div className="grid grid-cols-2 grid-rows-[220px_160px_160px] gap-4 md:grid-cols-[1.6fr_1fr_1fr] md:grid-rows-[280px_280px]">
+      <div className="grid grid-cols-2 auto-rows-[150px] gap-3 sm:auto-rows-[220px] xl:grid-cols-[1.6fr_1fr_1fr] xl:grid-rows-[280px_280px] xl:gap-4">
         {items.map((x, n) => (
           <button
             type="button"

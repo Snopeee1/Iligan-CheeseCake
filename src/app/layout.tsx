@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, DM_Sans } from "next/font/google";
 import "./globals.css";
 import "./motion.css";
+import { OPENING_SCRIPT } from "@/components/Opening";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
@@ -25,6 +26,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" data-scroll-behavior="smooth" className={`${serif.variable} ${sans.variable}`} suppressHydrationWarning>
       <head>
+        {/* opening screen timing: once per visit, ends when the page has loaded (1.4s minimum, 3s maximum) */}
+        <script dangerouslySetInnerHTML={{ __html: OPENING_SCRIPT }} />
         {/* set <html lang> from the saved language before paint (screen readers, translation tools) */}
         <script dangerouslySetInnerHTML={{ __html: `try{var m=document.cookie.match(/(?:^|; )ich_lang=(fil|ceb)/);if(m)document.documentElement.lang=m[1]}catch(e){}` }} />
       </head>

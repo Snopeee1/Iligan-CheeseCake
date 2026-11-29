@@ -29,7 +29,7 @@ export default function StoryPage() {
   return (
     <>
       {/* chapter opening: one full photo, one title, one button */}
-      <section className="chapter min-h-[72vh] md:min-h-[86vh]">
+      <section className="chapter min-h-[460px] sm:min-h-[72vh] md:min-h-[86vh]">
         <Photo name="room-hall-02" alt="" eager sizes="100vw" />
         <div className="fade-up grid justify-items-center gap-5 px-6">
           <span className="text-xs font-semibold tracking-[.32em] text-gold-light uppercase">Iligan Cheesecake House</span>
@@ -45,7 +45,7 @@ export default function StoryPage() {
         <div className="wrap grid items-center gap-12 lg:grid-cols-[460px_1fr] lg:gap-20">
           <div className="relative mx-auto h-[440px] w-full max-w-[420px] md:h-[540px]">
             <div data-reveal="up" className="frame arch absolute top-0 left-0 h-[86%] w-[74%]">
-              <Photo name="interior-counter-01" alt="The counter with the Iligan Cheesecake House sign" sizes="320px" className="arch size-full" />
+              <Photo name="room-family-sign" alt="The Family Room wall with the Iligan Cheesecake House sign" sizes="320px" className="arch size-full" />
             </div>
             <div data-reveal="up" style={d(120)} className="frame absolute right-0 bottom-0 w-[50%] rotate-[3deg]">
               <Photo name="storefront-sign-01" alt="The storefront sign" sizes="220px" className="aspect-[4/3]" />
@@ -113,7 +113,7 @@ export default function StoryPage() {
             <h2 className="caps-sm text-espresso">Celebrate with us</h2>
           </div>
           <div className="grid gap-6 lg:grid-cols-2 lg:gap-8">
-            <Link href="/events" data-reveal="up" className="chapter group min-h-[420px] rounded-[22px]">
+            <Link href="/events" data-reveal="up" className="chapter group min-h-[320px] rounded-[22px] md:min-h-[420px]">
               <Photo name="room-corporate-02" alt="" sizes="(max-width:1024px) 100vw, 640px" className="zoom-img" />
               <div className="grid justify-items-center gap-3 px-6">
                 <span className="text-xs font-semibold tracking-[.3em] text-gold-light uppercase">Family · Corporate · Seminar</span>
@@ -144,9 +144,9 @@ export default function StoryPage() {
           </div>
           <GalleryLightbox
             items={[
-              { img: "room-hall", cap: "Seminar Room", cls: "col-span-2 md:col-span-1 md:row-span-2" },
+              { img: "room-hall", cap: "Seminar Room", cls: "col-span-2 row-span-2 xl:col-span-1" },
               { img: "room-family", cap: "The Family Room" },
-              { img: "room-corporate-03", cap: "The Corporate Room", cls: "md:col-start-3 md:row-span-2 md:row-start-1" },
+              { img: "room-corporate-03", cap: "The Corporate Room", cls: "row-span-2 xl:col-start-3 xl:row-start-1" },
               { img: "interior-dining-hall-01", cap: "Main dining hall" },
             ]}
           />

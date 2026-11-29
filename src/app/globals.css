@@ -145,9 +145,11 @@
   .link { display: inline-flex; align-items: center; gap: 8px; font: 600 15px var(--font-sans); color: var(--color-berry); }
   .link:hover { text-decoration: underline; text-underline-offset: 4px; }
 
-  /* photo crop: hides the logo banner at the top of the client's Facebook food photos */
+  /* photos fill their box and stay centred, so the dish is never cut at the top */
   .ph { position: relative; overflow: hidden; background: var(--color-cheesecake); }
-  .ph > img { inset: auto 0 0 0 !important; top: auto !important; height: calc(100% + var(--crop, 0%)) !important; object-fit: cover; object-position: center bottom; }
+  .ph > img { object-fit: cover; object-position: var(--focus, center); }
+  /* older Facebook photos only: push the image down to hide the logo banner printed on top */
+  .ph.crop > img { inset: auto 0 0 0 !important; top: auto !important; height: calc(100% + var(--crop, 0%)) !important; object-position: center bottom; }
 
   .pill { display: inline-flex; align-items: center; gap: 6px; font: 600 11px/16px var(--font-sans); letter-spacing: 0.12em; text-transform: uppercase; padding: 6px 12px; border-radius: 999px; background: rgba(36, 22, 15, 0.78); color: var(--color-gold-light); backdrop-filter: blur(6px); }
   .pill.light { background: rgba(250, 245, 236, 0.92); color: var(--color-ink); }

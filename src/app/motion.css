@@ -90,3 +90,58 @@
   .marquee__track, .float-y, .spin-slow, .bulb { animation: none !important; }
   .tilt, .plate:hover { transform: none !important; }
 }
+
+/* =====================================================================
+   OPENING SCREEN + 3D CHEESECAKE SLICE (pure CSS 3D, no images)
+   ===================================================================== */
+@layer components {
+  /* the slice: 1em = 16px at the default size; W 10em, depth 8.75em, height 3.25em */
+  .slice-stage { position: relative; display: grid; place-items: center; width: 18em; height: 12.5em; perspective: 46em; font-size: 16px; }
+  .slice-tilt { position: relative; width: 0; height: 0; transform-style: preserve-3d; transform: rotateX(calc(-24deg + var(--py, 0) * -18deg)) rotateY(calc(var(--px, 0) * 30deg)); transition: transform 0.35s ease-out; }
+  .slice-spin { position: absolute; transform-style: preserve-3d; animation: slice-spin 10s linear infinite; }
+  @keyframes slice-spin { from { transform: rotateY(0deg); } to { transform: rotateY(360deg); } }
+  .slice { position: absolute; transform-style: preserve-3d; transform: translateY(-1.2em); }
+  .sf { position: absolute; left: 0; top: 0; display: block; box-sizing: border-box; }
+  /* caramelized Basque top, with a lighter golden middle */
+  .sf-top { width: 10em; height: 8.75em; margin: -4.375em 0 0 -5em; clip-path: polygon(50% 100%, 0 0, 100% 0); background: #a9611f; transform: translateY(-1.625em) rotateX(90deg); }
+  .sf-top::before { content: ""; position: absolute; inset: 0.9em 1.6em 1.6em; clip-path: polygon(50% 100%, 0 0, 100% 0); background: #cf8b35; }
+  .sf-bottom { width: 10em; height: 8.75em; margin: -4.375em 0 0 -5em; clip-path: polygon(50% 100%, 0 0, 100% 0); background: #8a5427; transform: translateY(1.625em) rotateX(90deg); }
+  /* burnt outer rim at the back */
+  .sf-back { width: 10em; height: 3.25em; margin: -1.625em 0 0 -5em; background: #9c5a22; border-bottom: 0.7em solid #7a4a22; transform: translateZ(-4.375em); }
+  /* creamy cut sides with a caramel top line and a biscuit crust */
+  .sf-left, .sf-right { width: 10.078em; height: 3.25em; margin: -1.625em 0 0 -5.039em; border-top: 0.38em solid #b56e28; border-bottom: 0.75em solid #b07a43; }
+  .sf-left { background: #f1dca4; transform: translateX(-2.5em) rotateY(-60.255deg); }
+  .sf-right { background: #f8e8bd; transform: translateX(2.5em) rotateY(60.255deg); }
+  /* grey stoneware plate, like the café's */
+  .slice-plate { position: absolute; left: 0; top: 0; width: 15em; height: 15em; margin: -7.5em 0 0 -7.5em; border-radius: 50%; background: #c2cace; box-shadow: inset 0 0 0 1.1em #d3d9dc, inset 0 0 0 1.25em #aab3b8; transform: translateY(0.45em) rotateX(90deg); }
+  .slice-shadow { position: absolute; bottom: 0.9em; left: 50%; width: 13em; height: 1.4em; margin-left: -6.5em; border-radius: 50%; background: rgba(0, 0, 0, 0.32); filter: blur(6px); }
+
+  /* opening screen: once per visit, about 1.4s, never more than ~3s, tap to skip */
+  .opening { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; overflow: hidden; background: var(--color-walnut); color: var(--color-cream); cursor: pointer; animation: opening-out 0.6s 3.4s cubic-bezier(0.7, 0, 0.2, 1) forwards; }
+  html.intro-done .opening { animation: opening-out-now 0.65s cubic-bezier(0.7, 0, 0.2, 1) forwards; }
+  html.intro-skip .opening { display: none; }
+  @keyframes opening-out { to { clip-path: inset(0 0 100% 0); visibility: hidden; } }
+  @keyframes opening-out-now { to { clip-path: inset(0 0 100% 0); visibility: hidden; } }
+  .opening-inner { position: relative; display: grid; justify-items: center; gap: 22px; padding: 0 24px; }
+  .opening-slice { animation: opening-pop 0.8s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+  @keyframes opening-pop { from { opacity: 0; transform: translateY(24px) scale(0.75); } }
+  .opening-logo { width: min(280px, 70vw); height: auto; animation: opening-rise 0.7s 0.25s both; }
+  @keyframes opening-rise { from { opacity: 0; transform: translateY(12px); } }
+  .opening-bar { width: 220px; height: 2px; overflow: hidden; border-radius: 2px; background: rgba(201, 162, 75, 0.22); animation: opening-rise 0.6s 0.4s both; }
+  .opening-bar i { display: block; width: 0; height: 100%; background: var(--color-gold); animation: opening-fill 1.6s 0.3s cubic-bezier(0.3, 0, 0.2, 1) forwards; }
+  html.intro-done .opening-bar i { animation: opening-fill 1.6s 0.3s cubic-bezier(0.3, 0, 0.2, 1) forwards, opening-fill-end 0.25s forwards; }
+  @keyframes opening-fill { to { width: 86%; } }
+  @keyframes opening-fill-end { to { width: 100%; } }
+  .opening-hint { font: 600 11px var(--font-sans); letter-spacing: 0.3em; text-transform: uppercase; color: rgba(247, 239, 223, 0.45); animation: opening-rise 0.6s 1s both; }
+  @media (max-width: 480px) { .opening-slice { font-size: 13px; } }
+
+  /* small loader between pages uses the same slice */
+  .route-slice { font-size: 9px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slice-spin { animation: none; transform: rotateY(-20deg); }
+  .slice-tilt { transition: none; }
+  .opening-slice, .opening-logo, .opening-bar, .opening-hint { animation: none; }
+  .opening { animation: opening-out 0.3s 1.2s forwards; }
+}

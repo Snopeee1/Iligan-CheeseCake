@@ -44,7 +44,7 @@ export default function EventsPage() {
           <div className="grid gap-7">
             {ROOMS.map((r, i) => (
               <article id={r.id} key={r.id} data-reveal={i % 2 ? "right" : "left"} style={d(60)} className={`group lift grid scroll-mt-32 overflow-hidden rounded-3xl border border-line bg-white shadow-[var(--shadow-soft)] lg:grid-cols-2 ${i % 2 ? "lg:[&>*:first-child]:order-2" : ""}`}>
-                {r.image ? <Photo name={r.image} alt={r.name} sizes="(max-width:1024px) 100vw, 620px" className="zoom-img min-h-[260px] lg:min-h-[400px]" /> : <PhotoPlaceholder className="min-h-[260px] lg:min-h-[400px]" label="Photo coming soon" />}
+                {r.image ? <Photo name={r.image} alt={r.name} sizes="(max-width:1024px) 100vw, 620px" className="zoom-img aspect-[3/2] lg:aspect-auto lg:min-h-[400px]" /> : <PhotoPlaceholder className="min-h-[260px] lg:min-h-[400px]" label="Photo coming soon" />}
                 <div className="grid content-center gap-3 p-7 md:p-10">
                   <div className="eyebrow">{r.label} · {r.capacity}</div>
                   <h3 className="h3">{r.name}</h3>

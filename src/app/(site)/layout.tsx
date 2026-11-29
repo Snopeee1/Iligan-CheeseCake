@@ -3,6 +3,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { getSettings } from "@/lib/db";
 import { BackToTop } from "@/components/motion";
+import { Opening } from "@/components/Opening";
 
 async function Announcement() {
   const s = await getSettings();
@@ -19,6 +20,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <Suspense fallback={null}>
         <Announcement />
       </Suspense>
+      <Opening />
       <SiteHeader />
       <main id="main">{children}</main>
       <SiteFooter />

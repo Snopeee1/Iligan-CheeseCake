@@ -85,7 +85,7 @@ function Hero() {
               ))}
             </dl>
           </div>
-          <div className="relative min-h-[380px] sm:min-h-[460px] lg:min-h-0">
+          <div className="relative aspect-[4/5] sm:aspect-square lg:aspect-auto">
             <Photo name="cake-basque-slice" alt="A slice of Basque Golden Creamy Cheesecake in the dining hall" eager sizes="(max-width: 1024px) 100vw, 640px" className="!absolute inset-0" />
             <div className="stamp absolute top-5 left-5 bg-paper/95 text-berry md:top-8 md:left-8 lg:-left-14 lg:top-1/2 lg:-translate-y-1/2">
               Since
@@ -125,7 +125,7 @@ function Heritage() {
   const wall = [
     { img: "storefront-sign-01", cap: "Our storefront, Pala-o", tilt: "-3deg", cls: "aspect-[4/3]" },
     { img: "room-family-sign", cap: "The Family Room", tilt: "2deg", cls: "aspect-[3/4]" },
-    { img: "interior-counter-01", cap: "The cake counter", tilt: "-1.5deg", cls: "aspect-[3/4]" },
+    { img: "interior-counter-01", cap: "The cake counter", tilt: "-1.5deg", cls: "aspect-[4/3]" },
     { img: "room-family-door", cap: "Etched glass, VIP Room 1", tilt: "3deg", cls: "aspect-[4/3]" },
   ];
   return (
@@ -274,7 +274,7 @@ async function Kitchen() {
         <div className="grid gap-5 md:grid-cols-3 md:gap-7">
           {boards.map((b, n) => (
             <article key={b.title} data-reveal="up" style={d(n * 80)} className="lift group overflow-hidden rounded-[18px] border border-line bg-stone">
-              <Photo name={b.img} alt={b.alt} sizes="(max-width:768px) 100vw, 400px" className="zoom-img aspect-[4/3]" />
+              <Photo name={b.img} alt={b.alt} sizes="(max-width:768px) 100vw, 400px" className="zoom-img aspect-square" />
               <div className="px-5 pt-4 pb-4">
                 <div className="flex items-baseline justify-between gap-3 border-b border-line pb-2">
                   <h3 className="h4">{b.title}</h3>
@@ -466,16 +466,21 @@ function Reviews() {
 
 /* ------------------------------------------------------------- CHAPTERS */
 function Chapters() {
+  // tall cake photos go in pairs, so together they fill a wide box without cutting the cakes
   const ch = [
-    { img: "room-hall-02", t: "The House", sub: "Our story since 2016", href: "/story" },
-    { img: "cake-assorted-box", t: "Iconic creations", sub: "Signature cheesecakes & more", href: "/menu" },
-    { img: "room-family", t: "Experiences", sub: "VIP Rooms & celebrations", href: "/events" },
+    { imgs: ["room-hall-02"], t: "The House", sub: "Our story since 2016", href: "/story" },
+    { imgs: ["cake-lotus-biscoff", "cake-strawberry"], t: "Iconic creations", sub: "Signature cheesecakes & more", href: "/menu" },
+    { imgs: ["room-family"], t: "Experiences", sub: "VIP Rooms & celebrations", href: "/events" },
   ];
   return (
-    <section aria-label="Discover the house" className="grid md:grid-cols-3">
+    <section aria-label="Discover the house" className="grid xl:grid-cols-3">
       {ch.map((c) => (
-        <Link key={c.href} href={c.href} className="chapter group min-h-[380px] md:min-h-[560px]">
-          <Photo name={c.img} alt="" sizes="(max-width:768px) 100vw, 34vw" className="zoom-img" />
+        <Link key={c.href} href={c.href} className="chapter group min-h-[340px] md:min-h-[400px] lg:min-h-[520px] xl:min-h-[460px]">
+          <div className={`absolute inset-0 -z-[2] grid ${c.imgs.length > 1 ? "grid-cols-2" : ""}`}>
+            {c.imgs.map((im) => (
+              <Photo key={im} name={im} alt="" sizes={c.imgs.length > 1 ? "(max-width:1280px) 50vw, 17vw" : "(max-width:1280px) 100vw, 34vw"} className="zoom-img size-full" />
+            ))}
+          </div>
           <div className="grid justify-items-center gap-4 px-6">
             <span className="text-xs font-semibold tracking-[.3em] text-gold-light uppercase">{c.sub}</span>
             <h2 className="caps-sm">{c.t}</h2>

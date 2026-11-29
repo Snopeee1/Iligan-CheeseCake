@@ -4,14 +4,36 @@ import { PHOTO_CROP } from "@/lib/content";
 import { Icon } from "./Icon";
 import { IvyGarland } from "./decor";
 
-export function Photo({ name, alt = "", className = "", sizes = "100vw", eager = false, crop }: { name: string; alt?: string; className?: string; sizes?: string; eager?: boolean; crop?: string }) {
+/**
+ * A photo that fills its box. `focus` keeps the important part in view when the box is
+ * a different shape from the photo (CSS object-position, e.g. "50% 65%").
+ */
+export function Photo({ name, alt = "", className = "", sizes = "100vw", eager = false, crop, focus }: { name: string; alt?: string; className?: string; sizes?: string; eager?: boolean; crop?: string; focus?: string }) {
   const c = crop ?? PHOTO_CROP[name];
+  const f = focus ?? PHOTO_FOCUS[name];
+  const style = { ...(c ? { "--crop": c } : {}), ...(f ? { "--focus": f } : {}) } as React.CSSProperties;
   return (
-    <div className={`ph ${className}`} style={c ? ({ "--crop": c } as React.CSSProperties) : undefined}>
+    <div className={`ph ${c ? "crop" : ""} ${className}`} style={c || f ? style : undefined}>
       <Image src={`/images/${name}.webp`} alt={alt} fill sizes={sizes} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined} />
     </div>
   );
 }
+
+/** Where the dish or subject sits in each portrait photo, so wide boxes crop around it. */
+const PHOTO_FOCUS: Record<string, string> = {
+  "cake-basque-slice": "50% 70%",
+  "cake-basque-whole": "50% 60%",
+  "cake-oreo": "50% 62%",
+  "cake-lotus-biscoff": "50% 55%",
+  "cake-strawberry": "50% 62%",
+  "cake-red-velvet": "50% 55%",
+  "cake-black-forest": "50% 55%",
+  "cake-assorted-box": "50% 55%",
+  "pasta-lasagna": "50% 50%",
+  "dish-kare-kare": "50% 55%",
+  "soup-bread-bowl": "50% 62%",
+  "room-family-sign": "50% 45%",
+};
 
 export function PhotoPlaceholder({ label = "Photo coming soon", className = "", dark = false }: { label?: string; className?: string; dark?: boolean }) {
   return (

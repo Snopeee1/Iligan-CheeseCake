@@ -143,13 +143,13 @@ function CakeCard({ it }: { it: LiveItem }) {
     <article className={`group plate flex h-full flex-col overflow-hidden rounded-[18px] border border-line bg-paper ${!it.available ? "opacity-70" : ""}`}>
       <div className="relative">
         {it.imageUrl ? (
-          <div className="ph zoom-img relative aspect-[4/3.1]">
+          <div className="ph zoom-img relative aspect-[4/4.6]">
             <Image src={it.imageUrl} alt={it.name} fill unoptimized sizes="(max-width:768px) 50vw, 300px" className="object-cover" />
           </div>
         ) : img ? (
-          <Photo name={img} alt={it.name} sizes="(max-width:768px) 50vw, 300px" className="zoom-img aspect-[4/3.1]" />
+          <Photo name={img} alt={it.name} sizes="(max-width:768px) 50vw, 300px" className="zoom-img aspect-[4/4.6]" />
         ) : (
-          <div className="grid aspect-[4/3.1] place-content-center bg-[#F1E4C8] text-center">
+          <div className="grid aspect-[4/4.6] place-content-center bg-[#F1E4C8] text-center">
             <b className="font-serif text-3xl text-gold-deep">ICH</b>
             <span className="text-[10px] font-semibold tracking-[.2em] text-gold-deep/70 uppercase">Photo soon</span>
           </div>
