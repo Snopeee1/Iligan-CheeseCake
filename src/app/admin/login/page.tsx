@@ -25,7 +25,7 @@ export default function AdminLogin() {
       {/* Brand side */}
       <section className="glow-dark spotlight relative hidden overflow-hidden lg:block">
         <Photo name="interior-dining-hall-01" alt="" sizes="60vw" eager className="kenburns !absolute inset-0 opacity-35" />
-        <div className="absolute inset-0 bg-[linear-gradient(115deg,rgba(36,22,15,.94)_25%,rgba(36,22,15,.65)_60%,rgba(143,58,34,.35))]" />
+        <div className="absolute inset-0 bg-espresso/80" />
         <span className="blob top-[-140px] right-[-80px] size-[480px] bg-gold/30" />
         <span className="blob bottom-[-160px] left-[-120px] size-[440px] bg-sage/50" style={{ animationDelay: "-6s" }} />
         <Dust />

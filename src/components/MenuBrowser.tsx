@@ -155,7 +155,7 @@ function CakeCard({ it }: { it: LiveItem }) {
         ) : img ? (
           <Photo name={img} alt={it.name} sizes="(max-width:768px) 50vw, 300px" className="zoom-img aspect-[4/3.1]" />
         ) : (
-          <div className="grid aspect-[4/3.1] place-content-center bg-[radial-gradient(circle_at_30%_20%,#F7EDD8,#EBDCBC)] text-center">
+          <div className="grid aspect-[4/3.1] place-content-center bg-[#F1E4C8] text-center">
             <b className="font-serif text-3xl text-gold-deep">ICH</b>
             <span className="text-[10px] font-semibold tracking-[.2em] text-gold-deep/70 uppercase">Photo soon</span>
           </div>

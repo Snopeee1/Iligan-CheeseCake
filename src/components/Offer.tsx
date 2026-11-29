@@ -11,7 +11,6 @@ const CATS = [
 export function Coupon({ headline = DEFAULT_SETTINGS.offerHeadline, body = DEFAULT_SETTINGS.offerBody }: { headline?: string; body?: string }) {
   return (
     <div className="relative grid overflow-hidden rounded-3xl bg-berry text-cream shadow-[var(--shadow-deep)] md:rounded-[28px] lg:grid-cols-[260px_1fr_420px]">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(600px_300px_at_100%_0%,rgba(230,201,135,.18),transparent_60%)]" />
       <div className="relative grid place-content-center border-b-2 border-dashed border-cream/35 bg-black/10 px-6 py-8 text-center lg:border-r-2 lg:border-b-0 lg:py-10">
         <b className="font-serif text-[72px] leading-[66px] font-medium tracking-tight text-gold-light lg:text-[88px] lg:leading-[80px]">
           5–10<sup className="text-[40px] align-[28px]">%</sup>

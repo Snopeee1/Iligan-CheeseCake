@@ -181,7 +181,7 @@ async function Inner({ searchParams }: { searchParams: Promise<{ range?: string 
           <div className="mt-2 border-t border-line pt-4">
             <h3 className="font-serif text-xl font-semibold">Busiest days of the week</h3>
             <p className="mb-3 text-xs text-muted">Average sales per weekday · all recorded days</p>
-            <StackedBars rows={weekdayRows} series={[{ key: "avg", name: "Average", color: "linear-gradient(180deg,#E6C987,#C29A43)" }]} height={130} />
+            <StackedBars rows={weekdayRows} series={[{ key: "avg", name: "Average", color: "#C9A24B" }]} height={130} />
           </div>
         </section>
       </div>

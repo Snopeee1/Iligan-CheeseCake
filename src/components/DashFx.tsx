@@ -52,7 +52,7 @@ export function Ring({ value, max, size = 132, stroke = 10, color = "#C9A24B", t
 }
 
 /** Vertical bar chart that grows in. Values are real counts. */
-export function Bars({ data, height = 150, color = "linear-gradient(180deg,#E6C987,#C29A43)", highlightLast = false }: { data: { label: string; value: number; sub?: string }[]; height?: number; color?: string; highlightLast?: boolean }) {
+export function Bars({ data, height = 150, color = "#C9A24B", highlightLast = false }: { data: { label: string; value: number; sub?: string }[]; height?: number; color?: string; highlightLast?: boolean }) {
   const [ref, seen] = useSeen<HTMLDivElement>();
   const max = Math.max(1, ...data.map((d) => d.value));
   return (

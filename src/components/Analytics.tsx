@@ -143,7 +143,7 @@ export function HBars({ rows, money = false }: { rows: { label: string; value: n
             </span>
           </div>
           <div className="h-2.5 overflow-hidden rounded-full bg-cheesecake/70">
-            <div className="h-full rounded-full transition-[width] duration-1000" style={{ width: seen ? `${(r.value / max) * 100}%` : "0%", background: r.color ?? "linear-gradient(90deg,#C29A43,#E6C987)", transitionDelay: `${i * 90}ms` }} />
+            <div className="h-full rounded-full transition-[width] duration-1000" style={{ width: seen ? `${(r.value / max) * 100}%` : "0%", background: r.color ?? "#C9A24B", transitionDelay: `${i * 90}ms` }} />
           </div>
         </div>
       ))}

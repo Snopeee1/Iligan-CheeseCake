@@ -150,7 +150,7 @@ function Hero() {
                 text="SIGNATURE · BASQUE · ₱515 / SLICE · "
                 className="size-[118px] text-gold-light lg:size-[150px]"
                 center={
-                  <span className="grid size-[86px] place-content-center rounded-full bg-[radial-gradient(circle_at_35%_30%,#F1D9A0,#C29A43)] text-center leading-tight text-espresso shadow-[0_14px_30px_rgba(0,0,0,.45)] ring-1 ring-espresso/20 ring-inset lg:size-[108px]">
+                  <span className="grid size-[86px] place-content-center rounded-full bg-gold text-center leading-tight text-espresso shadow-[0_14px_30px_rgba(0,0,0,.45)] ring-1 ring-espresso/20 ring-inset lg:size-[108px]">
                     <small className="text-[10px] font-bold tracking-[.18em] text-espresso/75 uppercase">Signature</small>
                     <b className="font-serif text-xl lg:text-2xl">Basque</b>
                   </span>
@@ -516,7 +516,7 @@ function Packages() {
               <Tilt max={9} className="rounded-3xl">
                 <article className="group relative min-h-[380px] overflow-hidden rounded-3xl text-cream shadow-[var(--shadow-deep)] md:min-h-[480px]">
                   <Photo name={p.img} alt="" sizes="(max-width:768px) 100vw, 400px" className="zoom-img !absolute inset-0" />
-                  <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(36,22,15,0)_30%,rgba(36,22,15,.94))] transition duration-700 group-hover:bg-[linear-gradient(180deg,rgba(143,58,34,.15)_10%,rgba(36,22,15,.96))]" />
+                  <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(36,22,15,0)_30%,rgba(36,22,15,.94))]" />
                   <span className="absolute top-5 left-5 grid size-[52px] place-items-center rounded-full bg-cream text-berry shadow-lg transition duration-500 group-hover:rotate-[-12deg] group-hover:scale-110">
                     <Icon name={p.icon} size={24} />
                   </span>

@@ -126,7 +126,7 @@ async function DashboardInner() {
           {/* VOUCHERS + VALIDITY */}
           <div className="grid gap-6 md:grid-cols-2">
             <Tilt max={6} className="rounded-[22px]">
-              <div data-reveal="up" className="spotlight relative grid h-full grid-cols-[auto_1fr] items-center gap-6 overflow-hidden rounded-[22px] border border-gold/30 p-6 text-cream shadow-[var(--shadow-deep)]" style={{ background: "radial-gradient(400px 200px at 100% 0%, rgba(201,162,75,.28), transparent), var(--color-ink)" }}>
+              <div data-reveal="up" className="spotlight relative grid h-full grid-cols-[auto_1fr] items-center gap-6 overflow-hidden rounded-[22px] border border-gold/30 p-6 text-cream shadow-[var(--shadow-deep)]" style={{ background: "var(--color-ink)" }}>
                 <Ring value={m.vouchersLeft} max={3} size={128}>
                   <b className="font-serif text-4xl leading-none text-gold-light">{m.vouchersLeft}</b>
                   <span className="text-[10px] tracking-widest text-cream/60 uppercase">of 3</span>
@@ -155,7 +155,7 @@ async function DashboardInner() {
                   </b>
                   <span className="block text-sm text-muted">left · valid until {fmtDate(m.expiresAt)}</span>
                 </div>
-                <Meter value={daysLeft} max={totalDays} color="linear-gradient(90deg,#8f3a22,#C9A24B)" />
+                <Meter value={daysLeft} max={totalDays} color="#C9A24B" />
                 <div className="grid grid-cols-3 gap-2 text-center text-xs">
                   {[
                     ["10%", "regular · you + 4"],
@@ -233,7 +233,7 @@ async function DashboardInner() {
           <div data-reveal="right" className="glow-dark relative hidden justify-items-center gap-3 overflow-hidden rounded-[22px] p-6 text-center shadow-[var(--shadow-deep)] md:grid">
             <Dust />
             <div className="eyebrow relative">Show at the counter</div>
-            <div className="relative rounded-3xl bg-gradient-to-br from-gold-light via-gold to-gold-deep p-[2px]">
+            <div className="relative rounded-3xl bg-gold p-[2px]">
               <div className="rounded-[22px] bg-cream p-3">
                 <LiveQr size={170} />
               </div>
