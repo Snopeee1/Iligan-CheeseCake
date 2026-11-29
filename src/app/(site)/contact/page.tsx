@@ -15,7 +15,7 @@ export default function ContactPage() {
         eyebrow="Visit us"
         title={<>Come <em>say hello</em></>}
         lead="Order, reserve a table, book a VIP Room or ask about packages — we reply on Messenger and by phone."
-        aside={<Photo name="storefront-sign-01" eager sizes="560px" className="h-[320px] rounded-3xl" />}
+        aside={<div className="frame ml-auto max-w-[520px] rotate-[1.5deg]"><Photo name="storefront-sign-01" alt="The Iligan Cheesecake House storefront" eager sizes="520px" className="h-[320px]" /></div>}
       >
         <div className="mt-8 flex flex-wrap gap-3">
           <a className="btn btn-gold" href={LINKS.messenger} target="_blank" rel="noopener noreferrer">

@@ -37,7 +37,7 @@ export function FairyLights({ className = "", swags = 6, sag = 26, drape = false
         </g>
       ))}
       {bulbs.map((b) => (
-        <g key={b.i} className="bulb" style={{ animationDelay: `${-((b.i * 0.53) % 3.2)}s` }}>
+        <g key={b.i} className={b.i % 3 === 0 ? "bulb" : undefined} style={b.i % 3 === 0 ? { animationDelay: `${-((b.i * 0.53) % 3.2)}s` } : undefined}>
           <circle cx={b.x} cy={b.y + 3} r="9" fill="#ffd27a" opacity=".22" />
           <circle cx={b.x} cy={b.y + 3} r="3.2" fill="#fff1c4" />
         </g>

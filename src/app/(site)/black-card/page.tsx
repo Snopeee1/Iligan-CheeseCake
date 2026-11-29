@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { PageHero, SectionHead } from "@/components/ui";
-import { BlackCard3D, Tilt } from "@/components/motion";
+import { BlackCard3D } from "@/components/motion";
 import { d } from "@/components/fx";
 import { ApplyForm } from "@/components/forms";
-import { BC_BENEFITS, CompareTable } from "@/components/BlackCardBits";
+import { BC_BENEFITS, BenefitsBoard, CompareTable } from "@/components/BlackCardBits";
 
 export const metadata: Metadata = { title: "Black Card", description: "The ICH Black Card: ₱2,200 a year, ₱1,200 back in vouchers, member discounts, free drinks every visit and ₱2,000 off VIP Rooms." };
 
@@ -44,19 +44,22 @@ export default function BlackCardPage() {
           <SectionHead eyebrow="Member benefits" title={<>Why go <em>Black</em></>} />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
             {BC_BENEFITS.map((b, i) => (
-              <Tilt key={b.t} max={8} className="rounded-[20px]"><div data-reveal="up" style={d(i * 110)} className="panel lift group grid h-full content-start gap-3">
-                <span className="grid size-[52px] place-items-center rounded-[14px] bg-cheesecake text-berry transition duration-500 group-hover:rotate-[-8deg] group-hover:bg-berry group-hover:text-cream">
+              <div key={b.t} data-reveal="up" style={d(i * 60)} className="panel plate group grid h-full content-start gap-3">
+                <span className="grid size-[52px] place-items-center rounded-[14px] bg-cheesecake text-berry transition duration-300 group-hover:bg-berry group-hover:text-cream">
                   <Icon name={b.icon} size={24} />
                 </span>
                 <h3 className="h4">{b.t}</h3>
                 <p className="text-[15px] text-muted">{b.d}</p>
-              </div></Tilt>
+              </div>
             ))}
+          </div>
+          <div data-reveal="up" className="mx-auto mt-10 max-w-5xl md:mt-14">
+            <BenefitsBoard />
           </div>
         </div>
       </section>
 
-      <section className="glow-dark py-20 md:py-24">
+      <section className="bg-walnut py-20 text-cream md:py-24">
         <div className="wrap grid items-center gap-10 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
           <div>
             <div className="eyebrow">Compare</div>
@@ -69,7 +72,7 @@ export default function BlackCardPage() {
         </div>
       </section>
 
-      <section className="sec dots">
+      <section className="sec">
         <div className="wrap">
           <SectionHead eyebrow="How it works" title={<>Four steps to <em>membership</em></>} />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

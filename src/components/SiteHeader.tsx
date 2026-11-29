@@ -48,7 +48,7 @@ export function SiteHeader() {
 
   return (
     <>
-      <div className="hidden bg-[#0B0908] text-[13px] font-medium text-cream/70 lg:block">
+      <div className="hidden bg-[#1c110c] text-[13px] font-medium text-cream/75 lg:block">
         <div className="wrap flex h-10 items-center justify-between">
           <div className="flex gap-7 whitespace-nowrap">
             <span className="hidden items-center gap-2 xl:inline-flex">
@@ -73,9 +73,9 @@ export function SiteHeader() {
           </div>
         </div>
       </div>
-      <header ref={hdr} className="hdr sticky top-0 z-40 border-b border-gold/20 bg-espresso/90 backdrop-blur-xl">
+      <header ref={hdr} className="hdr sticky top-0 z-40 border-b border-gold/25 bg-walnut">
         <div className="wrap flex h-[68px] items-center justify-between md:h-[84px]">
-          <Logo />
+          <Logo priority />
           <nav aria-label="Main" className="hidden items-center gap-6 text-[15px] font-semibold whitespace-nowrap text-cream lg:flex xl:gap-9">
             {NAV.map((n) => {
               const on = n.href === path || (n.href !== "/" && !n.href.includes("#") && path.startsWith(n.href));
@@ -87,7 +87,7 @@ export function SiteHeader() {
             })}
           </nav>
           <div className="flex items-center gap-3">
-            <Link href="/contact#inquire" className="btn btn-gold pulse-ring hidden !px-5 !py-3 whitespace-nowrap sm:inline-flex" aria-label={t("Order or Ask Us")}>
+            <Link href="/contact#inquire" className="btn btn-gold hidden !px-5 !py-3 whitespace-nowrap sm:inline-flex" aria-label={t("Order or Ask Us")}>
               <Icon name="chat" />
               <span className="lg:hidden xl:inline">{t("Order or Ask Us")}</span>
             </Link>

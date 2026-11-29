@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { getSettings } from "@/lib/db";
-import { Intro } from "@/components/Intro";
 import { BackToTop } from "@/components/motion";
 
 async function Announcement() {
@@ -20,7 +19,6 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <Suspense fallback={null}>
         <Announcement />
       </Suspense>
-      <Intro />
       <SiteHeader />
       <main id="main">{children}</main>
       <SiteFooter />

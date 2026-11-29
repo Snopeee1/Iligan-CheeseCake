@@ -13,24 +13,18 @@ export function Marquee({ children, speed = 38, gap = 28, reverse = false, class
 }
 
 /**
- * Word-by-word reveal. Pass parts; parts with em: true render in <em>.
+ * Headline whose parts with em: true render in <em>. (Used to animate word by word; now one light fade.)
  * e.g. <Words as="h2" className="h2" parts={[{ t: "Made fresh," }, { t: "served with love", em: true }]} />
  */
-export function Words({ parts, as: Tag = "h2", className = "", delay = 0, auto = false }: { parts: { t: string; em?: boolean }[]; as?: "h1" | "h2" | "h3" | "p"; className?: string; delay?: number; auto?: boolean }) {
-  let i = 0;
+export function Words({ parts, as: Tag = "h2", className = "", auto = false }: { parts: { t: string; em?: boolean }[]; as?: "h1" | "h2" | "h3" | "p"; className?: string; delay?: number; auto?: boolean }) {
   return (
-    <Tag className={`words ${auto ? "auto" : ""} ${className}`} style={{ "--d": `${delay}ms` } as React.CSSProperties}>
-      {parts.map((p, pi) => {
-        const words = p.t.split(" ").filter(Boolean);
-        const inner = words.map((w, wi) => (
-          <Fragment key={wi}>
-            <span className="w">
-              <span style={{ "--i": i++ } as React.CSSProperties}>{w}</span>
-            </span>{" "}
-          </Fragment>
-        ));
-        return p.em ? <em key={pi}>{inner}</em> : <Fragment key={pi}>{inner}</Fragment>;
-      })}
+    <Tag className={className} data-reveal={auto ? undefined : "up"}>
+      {parts.map((p, pi) => (
+        <Fragment key={pi}>
+          {pi ? " " : null}
+          {p.em ? <em>{p.t}</em> : p.t}
+        </Fragment>
+      ))}
     </Tag>
   );
 }
@@ -58,19 +52,13 @@ export function SpinBadge({ text, center, className = "", solid = false }: { tex
 /** Section head with ornament + word reveal. */
 export function RevealHead({ eyebrow, parts, lead, align = "center", className = "" }: { eyebrow: string; parts: { t: string; em?: boolean }[]; lead?: React.ReactNode; align?: "center" | "left"; className?: string }) {
   return (
-    <div className={`head ${align === "left" ? "left" : ""} ${className}`}>
-      <div className="orn" data-reveal="scale">
+    <div className={`head ${align === "left" ? "left" : ""} ${className}`} data-reveal="up">
+      <div className="orn">
         <i />
       </div>
-      <div className="eyebrow" data-reveal="up">
-        {eyebrow}
-      </div>
-      <Words parts={parts} className="h2" />
-      {lead ? (
-        <p className="lead" data-reveal="up" style={{ "--d": "200ms" } as React.CSSProperties}>
-          {lead}
-        </p>
-      ) : null}
+      <div className="eyebrow">{eyebrow}</div>
+      <Words parts={parts} className="h2" auto />
+      {lead ? <p className="lead">{lead}</p> : null}
     </div>
   );
 }

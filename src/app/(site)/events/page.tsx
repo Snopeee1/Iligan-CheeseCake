@@ -19,7 +19,7 @@ export default function EventsPage() {
         eyebrow="Private dining & events"
         title={<>VIP Rooms &amp; <em>Events</em></>}
         lead="Three Premier VIP Rooms for 8–30 guests, and the whole Main Dining + Seminar Room for 50–60. No room fee when you reach the consumable within 4 hours."
-        aside={<Photo name="vip-room-family-01" eager sizes="500px" className="ml-auto h-[380px] max-w-[460px] rounded-t-full rounded-b-2xl" />}
+        aside={<div className="frame arch ml-auto max-w-[460px]"><Photo name="room-family" alt="The Family Room" eager sizes="460px" className="arch h-[400px]" /></div>}
       >
         <div className="mt-8 flex flex-wrap gap-3.5">
           <a href="#book" className="btn btn-gold">

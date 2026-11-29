@@ -40,7 +40,6 @@ export function GalleryLightbox({ items }: { items: GItem[] }) {
             aria-label={`Open photo: ${x.cap}`}
           >
             <Photo name={x.img} alt={x.cap} sizes="(max-width:768px) 50vw, 500px" className="zoom-img !absolute inset-0" />
-            <span className="absolute inset-0 bg-gradient-to-t from-espresso/70 via-transparent to-transparent opacity-60 transition duration-500 group-hover:opacity-90" />
             <span className="pill absolute bottom-3.5 left-3.5 transition duration-500 group-hover:-translate-y-1">{x.cap}</span>
             <span className="absolute top-3.5 right-3.5 grid size-10 scale-75 place-items-center rounded-full bg-cream/90 text-espresso opacity-0 transition duration-500 group-hover:scale-100 group-hover:opacity-100">
               <Icon name="plus" size={18} />

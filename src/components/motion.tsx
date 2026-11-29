@@ -1,156 +1,29 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* ------------------------------------------------------------------ */
-/* MotionRoot: scroll reveals, count-ups, cursor spotlight, progress   */
-/* ------------------------------------------------------------------ */
-export function MotionRoot() {
-  const path = usePathname();
-  useEffect(() => {
-    const root = document.documentElement;
-    root.classList.add("motion");
-    let io: IntersectionObserver | null = null;
-    let mo: MutationObserver | null = null;
-    let fail = 0;
-    let catchUp: (() => void) | null = null;
-    // Only touch elements React has already hydrated (streamed content can arrive later).
-    const hydrated = (el: Element) => Object.keys(el).some((k) => k.startsWith("__reactFiber"));
-    const reveal = (el: Element) => {
-      if (hydrated(el)) {
-        el.classList.add("in");
-        io?.unobserve(el);
-      } else {
-        window.setTimeout(() => reveal(el), 120);
-      }
-    };
-    // Start after load so we never touch markup React is still adopting.
-    const start = () => {
-      io = new IntersectionObserver(
-        (entries) => {
-          for (const en of entries) {
-            if (!en.isIntersecting) continue;
-            reveal(en.target);
-          }
-        },
-        { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
-      );
-      const scan = () => document.querySelectorAll("[data-reveal]:not(.in), .words:not(.in):not(.auto)").forEach((el) => io?.observe(el));
-      scan();
-      mo = new MutationObserver(scan);
-      mo.observe(document.body, { childList: true, subtree: true });
-      // safety net for fast scrolls / anchor jumps: reveal anything already passed
-      let ticking = false;
-      catchUp = () => {
-        if (ticking) return;
-        ticking = true;
-        // a timer (not rAF) so this still runs if frames are paused or throttled
-        window.setTimeout(() => {
-          ticking = false;
-          document.querySelectorAll("[data-reveal]:not(.in), .words:not(.in):not(.auto)").forEach((el) => {
-            if (el.getBoundingClientRect().top < innerHeight * 0.9) reveal(el);
-          });
-        }, 60);
-      };
-      window.addEventListener("scroll", catchUp, { passive: true });
-      fail = window.setTimeout(() => {
-        document.querySelectorAll("[data-reveal]:not(.in), .words:not(.in)").forEach((el) => {
-          if (el.getBoundingClientRect().top < innerHeight) reveal(el);
-        });
-      }, 2500);
-    };
-    const t = window.setTimeout(() => (document.readyState === "complete" ? start() : window.addEventListener("load", start, { once: true })), 60);
-
-    // cursor spotlight + scroll progress live on <html> (not React-managed)
-    const onMove = (e: PointerEvent) => {
-      root.style.setProperty("--mx", `${e.clientX}px`);
-      root.style.setProperty("--my", `${e.clientY}px`);
-    };
-    const onScroll = () => {
-      const h = root.scrollHeight - innerHeight;
-      root.style.setProperty("--p", String(h > 0 ? scrollY / h : 0));
-    };
-    onScroll();
-    window.addEventListener("pointermove", onMove, { passive: true });
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      clearTimeout(t);
-      clearTimeout(fail);
-      if (catchUp) window.removeEventListener("scroll", catchUp);
-      window.removeEventListener("load", start);
-      io?.disconnect();
-      mo?.disconnect();
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("scroll", onScroll);
-    };
-  }, [path]);
-  return <div className="progress" aria-hidden="true" />;
-}
-
-/* ------------------------------------------------------------------ */
-/* Count-up number (React-owned, animates once it scrolls into view)   */
-/* ------------------------------------------------------------------ */
-export function Count({ value, suffix = "", group = false }: { value: string; suffix?: string; group?: boolean }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const target = parseFloat(value);
-  const dec = value.split(".")[1]?.length ?? 0;
-  const fmt = (n: number) => (group ? n.toLocaleString("en-PH", { minimumFractionDigits: dec, maximumFractionDigits: dec }) : n.toFixed(dec));
-  const [shown, setShown] = useState(() => fmt(target));
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || reduced()) return;
-    let raf = 0;
-    const io = new IntersectionObserver(([en]) => {
-      if (!en.isIntersecting) return;
-      io.disconnect();
-      const t0 = performance.now();
-      const step = (t: number) => {
-        const k = Math.min(1, (t - t0) / 1600);
-        setShown(fmt(target * (1 - Math.pow(1 - k, 4))));
-        if (k < 1) raf = requestAnimationFrame(step);
-      };
-      raf = requestAnimationFrame(step);
-    }, { threshold: 0.4 });
-    io.observe(el);
-    return () => {
-      io.disconnect();
-      cancelAnimationFrame(raf);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [target, dec, group]);
+/** Number shown as-is (the old count-up animation re-rendered every frame). */
+export function Count({ value, suffix = "" }: { value: string; suffix?: string; group?: boolean }) {
   return (
-    <span ref={ref} className="tabular-nums">
-      {shown}
+    <span className="tabular-nums">
+      {value}
       {suffix}
     </span>
   );
 }
 
-/* deterministic gold dust (same on server and client) */
-const DUST = Array.from({ length: 26 }, (_, i) => {
-  const r = (n: number) => ((Math.sin(i * 9301 + n * 49297) + 1) / 2);
-  return (
-    <i
-      key={i}
-      style={{ "--x": `${(r(1) * 100).toFixed(1)}%`, "--s": `${(2 + r(2) * 4).toFixed(1)}px`, "--t": `${(10 + r(3) * 12).toFixed(1)}s`, "--dl": `${(-r(4) * 20).toFixed(1)}s`, "--dx": `${((r(5) - 0.5) * 120).toFixed(0)}px` } as React.CSSProperties}
-    />
-  );
-});
-export function Dust({ className = "" }: { className?: string }) {
-  return (
-    <div className={`dust ${className}`} aria-hidden="true">
-      {DUST}
-    </div>
-  );
+/** Removed: floating gold dust (kept as a no-op so older imports still work). */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function Dust(props: { className?: string }) {
+  return null;
 }
 
 /* ------------------------------------------------------------------ */
 /* 3D tilt wrapper with glare                                          */
 /* ------------------------------------------------------------------ */
-export function Tilt({ children, className = "", max = 10, glare = true, style }: { children: React.ReactNode; className?: string; max?: number; glare?: boolean; style?: React.CSSProperties }) {
+export function Tilt({ children, className = "", max = 10, style }: { children: React.ReactNode; className?: string; max?: number; glare?: boolean; style?: React.CSSProperties }) {
   const ref = useRef<HTMLDivElement>(null);
   const onMove = (e: React.PointerEvent) => {
     if (e.pointerType !== "mouse" || reduced()) return;
@@ -173,7 +46,6 @@ export function Tilt({ children, className = "", max = 10, glare = true, style }
   return (
     <div ref={ref} className={`tilt relative ${className}`} style={style} onPointerMove={onMove} onPointerLeave={reset}>
       {children}
-      {glare ? <span className="glare" /> : null}
     </div>
   );
 }
@@ -185,11 +57,10 @@ export function BlackCard3D({ name = "BLACK CARD", sub = "MEMBER", className = "
   const [flipped, setFlipped] = useState(false);
   return (
     <div className={`grid justify-items-center gap-3 ${className}`}>
-      <Tilt max={14} className="w-full max-w-[420px] rounded-[20px]" glare>
+      <Tilt max={14} className="w-full max-w-[420px] rounded-[20px]">
         <button type="button" onClick={() => setFlipped((f) => !f)} className={`flip block w-full text-left ${flipped ? "flipped" : ""}`} aria-label={flipped ? "Show card front" : "Show member benefits on the back of the card"}>
           <div className="flip__inner">
             <div className="flip__face bcard">
-              <span className="sheen" />
               <div className="top">
                 <span className="mono">ICH</span>
                 <span className="tier">Premium VIP Member</span>
@@ -204,7 +75,6 @@ export function BlackCard3D({ name = "BLACK CARD", sub = "MEMBER", className = "
               </div>
             </div>
             <div className="flip__face flip__back bcard !justify-center gap-[3cqw]">
-              <span className="sheen" />
               <div className="top">
                 <span className="tier">Member benefits</span>
                 <span className="mono !text-[5cqw]">ICH</span>
@@ -224,50 +94,14 @@ export function BlackCard3D({ name = "BLACK CARD", sub = "MEMBER", className = "
           </div>
         </button>
       </Tilt>
-      {hint ? <span className="text-xs tracking-wider text-cream/55">Tap the card to flip it · move your mouse to tilt</span> : null}
+      {hint ? <span className="text-xs tracking-wider opacity-60">Tap the card to flip it · move your mouse to tilt</span> : null}
     </div>
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* Mouse parallax for hero layers: children with data-depth move       */
-/* ------------------------------------------------------------------ */
+/** Plain wrapper (the mouse-parallax layers were removed for speed). */
 export function Parallax({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (reduced()) return;
-    const el = ref.current!;
-    const layers = [...el.querySelectorAll<HTMLElement>("[data-depth]")];
-    let raf = 0;
-    const onMove = (e: PointerEvent) => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        const x = e.clientX / innerWidth - 0.5;
-        const y = e.clientY / innerHeight - 0.5;
-        layers.forEach((l) => {
-          const d = parseFloat(l.dataset.depth ?? "0");
-          l.style.transform = `translate3d(${x * d * -40}px, ${y * d * -40}px, 0)`;
-        });
-      });
-    };
-    const onScroll = () => {
-      layers.forEach((l) => {
-        if (l.dataset.scroll) l.style.translate = `0 ${scrollY * parseFloat(l.dataset.scroll)}px`;
-      });
-    };
-    window.addEventListener("pointermove", onMove, { passive: true });
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("scroll", onScroll);
-      cancelAnimationFrame(raf);
-    };
-  }, []);
-  return (
-    <div ref={ref} className={className}>
-      {children}
-    </div>
-  );
+  return <div className={className}>{children}</div>;
 }
 
 /* ------------------------------------------------------------------ */

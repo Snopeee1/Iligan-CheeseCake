@@ -7,7 +7,6 @@ import { useMemo, useState } from "react";
 import type { LiveCategory, LiveItem } from "@/lib/menu";
 import { Icon, type IconName } from "./Icon";
 import { Photo } from "./ui";
-import { Tilt } from "./motion";
 
 type Meta = Record<string, { icon: string; title: string; em: string; blurb: string }>;
 const peso = (n: number) => `₱${n.toLocaleString("en-PH")}`;
@@ -20,15 +19,12 @@ const BADGE: Record<string, string> = {
   "ICH Lotus Biscoff Dream Cheesecake": "ICH Original",
   "ICH Special Black Forest Cheesecake": "ICH Special",
 };
+/** Photos for items whose menu.json entry has none yet (older Facebook photos). */
 const IMG: Record<string, string> = {
-  "Basque Golden Creamy Cheesecake": "hero-basque-golden-cheesecake",
   "ICH Nutella Cheesecake": "menu-nutella-cheesecake",
-  "Oreo Cheesecake": "menu-oreo-cheesecake",
   "Almond Heaven Chocolate Cake": "menu-almond-heaven-chocolate-cake",
-  "ICH Creamy Chicken Carbonara": "menu-creamy-chicken-carbonara",
   "Creamy Tuscan Chicken": "menu-creamy-tuscan-chicken",
   "Tonno Alla Griglia": "menu-tonno-alla-griglia",
-  "ICH Signature Truffle Mushroom Soup in a Bread Bowl": "menu-truffle-mushroom-soup",
 };
 
 export function MenuBrowser({ menu, meta, isMember }: { menu: LiveCategory[]; meta: Meta; isMember: boolean }) {
@@ -102,9 +98,7 @@ export function MenuBrowser({ menu, meta, isMember }: { menu: LiveCategory[]; me
                 <div className="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6 lg:grid-cols-4">
                   {c.groups.flatMap((g) => g.items).map((it, n) => (
                     <div key={it.key} className="fade-up" style={{ animationDelay: `${Math.min(n, 8) * 60}ms` }}>
-                      <Tilt max={8} className="h-full rounded-[20px]">
-                        <CakeCard it={it} />
-                      </Tilt>
+                      <CakeCard it={it} />
                     </div>
                   ))}
                 </div>
@@ -144,9 +138,9 @@ function PriceTag({ it, unit = "" }: { it: LiveItem; unit?: string }) {
 }
 
 function CakeCard({ it }: { it: LiveItem }) {
-  const img = IMG[it.name];
+  const img = it.image ?? IMG[it.name];
   return (
-    <article className={`group lift flex h-full flex-col overflow-hidden rounded-[20px] border border-line/60 bg-white shadow-[var(--shadow-soft)] ${!it.available ? "opacity-70" : ""}`}>
+    <article className={`group plate flex h-full flex-col overflow-hidden rounded-[18px] border border-line bg-paper ${!it.available ? "opacity-70" : ""}`}>
       <div className="relative">
         {it.imageUrl ? (
           <div className="ph zoom-img relative aspect-[4/3.1]">
@@ -185,6 +179,8 @@ function Group({ g }: { g: { name: string; note?: string; items: LiveItem[] } })
               <span className="relative mr-3 size-12 flex-none self-center overflow-hidden rounded-lg">
                 <Image src={i.imageUrl} alt="" fill unoptimized sizes="48px" className="object-cover" />
               </span>
+            ) : i.image ?? IMG[i.name] ? (
+              <Photo name={(i.image ?? IMG[i.name])!} sizes="56px" className="mr-3 size-14 flex-none self-center rounded-lg" />
             ) : null}
             <span className="n">
               {i.name}
@@ -203,7 +199,7 @@ function Group({ g }: { g: { name: string; note?: string; items: LiveItem[] } })
 
 function VipGroup({ g, isMember }: { g: { name: string; note?: string; items: LiveItem[] }; isMember: boolean }) {
   return (
-    <div className="glow-dark spotlight fade-up relative overflow-hidden rounded-[20px] p-6 shadow-[var(--shadow-deep)] md:p-7">
+    <div className="glow-dark fade-up relative overflow-hidden rounded-[20px] p-6 shadow-[var(--shadow-deep)] md:p-7">
       <h3 className="h4 flex items-center gap-2.5 text-gold-light">
         <Icon name="card" size={22} /> Chef VIP Special Menu
       </h3>

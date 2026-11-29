@@ -51,10 +51,8 @@ async function DashboardInner() {
   return (
     <>
       {/* HERO BAND */}
-      <section className="glow-dark spotlight relative overflow-hidden">
+      <section className="glow-dark relative overflow-hidden">
         <FairyLights className="absolute inset-x-0 top-0 opacity-90" swags={5} />
-        <span className="blob top-[-160px] right-[-100px] size-[460px] bg-gold/30" />
-        <span className="blob bottom-[-180px] left-[-120px] size-[420px] bg-sage/45" style={{ animationDelay: "-6s" }} />
         <Dust />
         <div className="wrap relative grid items-center gap-10 py-10 md:py-14 lg:grid-cols-[1fr_440px]">
           <div>
@@ -82,7 +80,7 @@ async function DashboardInner() {
               ))}
             </div>
             <div className="fade-up mt-7 flex flex-wrap gap-3" style={{ animationDelay: "480ms" }}>
-              <Link href="/account/card" className="btn btn-gold pulse-ring">
+              <Link href="/account/card" className="btn btn-gold">
                 <Icon name="qr" /> Show my card
               </Link>
               <Link href="/account/book" className="btn btn-outline">
@@ -126,7 +124,7 @@ async function DashboardInner() {
           {/* VOUCHERS + VALIDITY */}
           <div className="grid gap-6 md:grid-cols-2">
             <Tilt max={6} className="rounded-[22px]">
-              <div data-reveal="up" className="spotlight relative grid h-full grid-cols-[auto_1fr] items-center gap-6 overflow-hidden rounded-[22px] border border-gold/30 p-6 text-cream shadow-[var(--shadow-deep)]" style={{ background: "var(--color-ink)" }}>
+              <div data-reveal="up" className="relative grid h-full grid-cols-[auto_1fr] items-center gap-6 overflow-hidden rounded-[22px] border border-gold/30 p-6 text-cream shadow-[var(--shadow-deep)]" style={{ background: "var(--color-ink)" }}>
                 <Ring value={m.vouchersLeft} max={3} size={128}>
                   <b className="font-serif text-4xl leading-none text-gold-light">{m.vouchersLeft}</b>
                   <span className="text-[10px] tracking-widest text-cream/60 uppercase">of 3</span>

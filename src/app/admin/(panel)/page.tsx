@@ -70,10 +70,8 @@ async function Inner() {
   return (
     <>
       {/* HERO */}
-      <section className="glow-dark spotlight relative -mx-4 -mt-4 overflow-hidden px-6 py-8 md:-mx-8 md:-mt-8 md:px-10 md:py-10">
+      <section className="glow-dark relative -mx-4 -mt-4 overflow-hidden px-6 py-8 md:-mx-8 md:-mt-8 md:px-10 md:py-10">
         <FairyLights className="absolute inset-x-0 top-0" swags={6} />
-        <span className="blob top-[-140px] right-[-80px] size-[420px] bg-gold/30" />
-        <span className="blob bottom-[-160px] left-[10%] size-[380px] bg-sage/40" style={{ animationDelay: "-5s" }} />
         <Dust />
         <div className="relative flex flex-wrap items-end justify-between gap-6">
           <div>
@@ -90,7 +88,7 @@ async function Inner() {
             </p>
           </div>
           <div className="fade-up flex flex-wrap gap-3" style={{ animationDelay: "300ms" }}>
-            <Link href="/admin/counter" className="btn btn-gold pulse-ring">
+            <Link href="/admin/counter" className="btn btn-gold">
               <Icon name="scan" /> Open counter
             </Link>
             <Link href="/admin/reservations" className="btn btn-outline">
@@ -141,7 +139,7 @@ async function Inner() {
           </div>
           <Bars data={perDay} />
         </section>
-        <section className="glow-dark spotlight relative grid gap-5 overflow-hidden rounded-[20px] p-6 shadow-[var(--shadow-deep)]" data-reveal="up" style={d(120)}>
+        <section className="glow-dark relative grid gap-5 overflow-hidden rounded-[20px] p-6 shadow-[var(--shadow-deep)]" data-reveal="up" style={d(120)}>
           <Dust />
           <div className="relative flex items-center justify-between">
             <h2 className="font-serif text-2xl font-semibold text-cream">Black Card vouchers</h2>

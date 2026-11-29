@@ -23,11 +23,9 @@ export default function AdminLogin() {
   return (
     <main className="grid min-h-dvh bg-cream lg:grid-cols-[1.25fr_1fr]">
       {/* Brand side */}
-      <section className="glow-dark spotlight relative hidden overflow-hidden lg:block">
-        <Photo name="interior-dining-hall-01" alt="" sizes="60vw" eager className="kenburns !absolute inset-0 opacity-35" />
+      <section className="glow-dark relative hidden overflow-hidden lg:block">
+        <Photo name="interior-dining-hall-01" alt="" sizes="60vw" eager className="!absolute inset-0 opacity-35" />
         <div className="absolute inset-0 bg-espresso/80" />
-        <span className="blob top-[-140px] right-[-80px] size-[480px] bg-gold/30" />
-        <span className="blob bottom-[-160px] left-[-120px] size-[440px] bg-sage/50" style={{ animationDelay: "-6s" }} />
         <Dust />
         <FairyLights drape className="absolute inset-x-0 top-0 z-[1] opacity-90" swags={5} />
 

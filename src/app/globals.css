@@ -16,6 +16,9 @@
   --color-berry-soft: #a84a2f;
   --color-sage: #4d6b3c;
   --color-line: #e3d0ad;
+  --color-stone: #f3ead9;
+  --color-paper: #fffaf1;
+  --color-walnut: #2a1a12;
   --font-serif: var(--font-cormorant), Georgia, "Times New Roman", serif;
   --font-sans: var(--font-dm), system-ui, -apple-system, "Segoe UI", sans-serif;
   --shadow-soft: 0 18px 40px -16px rgba(42, 34, 29, 0.22);
@@ -39,10 +42,7 @@
   html { scroll-behavior: smooth; overflow-x: clip; }
   body {
     overflow-x: clip;
-    /* faint plaster/stone texture, like the café's textured cream walls */
-    background:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035' numOctaves='4' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .55  0 0 0 0 .42  0 0 0 0 .24  0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-      var(--color-cream);
+    background: var(--color-stone);
     color: var(--color-ink);
     font: 16px/1.625 var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -61,19 +61,19 @@
     color: var(--color-cream);
   }
 
-  /* gilt picture frame, like the gold-framed paintings on the café walls */
-  .gilt {
-    border: 5px solid var(--color-gold);
-    background: var(--color-espresso);
-    box-shadow: inset 0 0 0 2px rgba(36, 22, 15, 0.55), 0 22px 44px -20px rgba(36, 22, 15, 0.6);
-  }
+  /* picture frame, like the gold-framed paintings on the café walls: a cream mat and a thin gold edge */
+  .gilt { border: 6px solid var(--color-paper); outline: 1px solid var(--color-gold); outline-offset: -1px; background: var(--color-espresso); box-shadow: 0 22px 40px -24px rgba(42, 26, 18, 0.55); }
+  .frame { padding: 8px; background: var(--color-paper); border: 1px solid var(--color-line); box-shadow: 0 22px 40px -26px rgba(42, 26, 18, 0.5); }
+  .frame > .ph, .frame > img { border: 1px solid rgba(201, 162, 75, 0.55); }
+  /* arched top, like the café's arched mirrors and doorways */
+  .arch { border-radius: 999px 999px 16px 16px; }
   /* readable text laid over photos */
   .on-photo { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85), 0 0 14px rgba(0, 0, 0, 0.55); }
   .on-photo .eyebrow, .on-photo.eyebrow { color: #f6dc9c !important; }
 
   /* small ivy leaf used in section ornaments */
   .leaf { display: inline-block; width: 9px; height: 9px; background: var(--color-sage); border-radius: 0 100% 0 100%; transform: rotate(-45deg); }
-  .glow-dark .leaf, .dark .leaf { background: #8fae6f; }
+  .glow-dark .leaf, .dark .leaf, .bg-walnut .leaf { background: #8fae6f; }
 
   /* twinkling fairy-light bulbs */
   .bulb { animation: twinkle 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
@@ -86,15 +86,15 @@
   .bg-cheesecake .eyebrow { color: #6f5216; }
   /* extra specificity (not source order, which the CSS optimizer may change) so dark
      cards nested inside light sections keep a readable gold label */
-  :is(.dark, .glow-dark, .bg-espresso, .bg-ink) .eyebrow.eyebrow { color: var(--color-gold); }
+  :is(.dark, .glow-dark, .bg-espresso, .bg-walnut, .bg-ink) .eyebrow.eyebrow { color: var(--color-gold); }
   .h1 { font: 500 clamp(48px, 7vw, 92px) / 1.04 var(--font-serif); letter-spacing: -1.5px; }
   .h2 { font: 500 clamp(36px, 4.4vw, 52px) / 1.12 var(--font-serif); letter-spacing: -0.5px; text-wrap: balance; }
   .h3 { font: 600 clamp(26px, 2.6vw, 32px) / 1.25 var(--font-serif); }
   .h4 { font: 600 24px/30px var(--font-serif); }
   .h1 em, .h2 em, .h3 em { font-style: italic; color: var(--color-berry); }
-  .dark .h1 em, .dark .h2 em, .dark .h3 em, .glow-dark .h1 em, .glow-dark .h2 em, .glow-dark .h3 em { color: var(--color-gold-light); }
+  .dark .h1 em, .dark .h2 em, .dark .h3 em, .glow-dark .h1 em, .glow-dark .h2 em, .glow-dark .h3 em, .bg-walnut .h1 em, .bg-walnut .h2 em, .bg-walnut .h3 em, .bg-walnut .h4 em { color: var(--color-gold-light); }
   .lead { font-size: 18px; line-height: 30px; color: var(--color-muted); }
-  .dark .lead, .glow-dark .lead { color: rgba(250, 245, 236, 0.78); }
+  .dark .lead, .glow-dark .lead, .bg-walnut .lead { color: rgba(250, 245, 236, 0.78); }
 
   /* section heads */
   .head { display: grid; gap: 14px; justify-items: center; text-align: center; max-width: 700px; margin: 0 auto 64px; }
@@ -105,7 +105,7 @@
   .orn i::before, .orn i::after { content: ""; position: absolute; top: 1px; width: 11px; height: 8px; background: var(--color-sage); border-radius: 0 100% 0 100%; }
   .orn i::before { right: 13px; transform: rotate(-12deg); }
   .orn i::after { left: 13px; transform: scaleX(-1) rotate(-12deg); }
-  :is(.dark, .glow-dark, .bg-espresso) .orn i::before, :is(.dark, .glow-dark, .bg-espresso) .orn i::after { background: #8fae6f; }
+  :is(.dark, .glow-dark, .bg-espresso, .bg-walnut) .orn i::before, :is(.dark, .glow-dark, .bg-espresso, .bg-walnut) .orn i::after { background: #8fae6f; }
   .head-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 48px; margin-bottom: 56px; }
   .head-row .head { justify-items: start; text-align: left; margin: 0; }
   .head-row .head .orn::before, .head.left .orn::before { display: none; }
@@ -130,8 +130,11 @@
   .btn-sm { padding: 10px 18px; font-size: 14px; }
   .btn-gold { background: var(--color-gold); color: var(--color-espresso); box-shadow: 0 10px 24px -10px rgba(201, 162, 75, 0.7); }
   .btn-gold:hover { box-shadow: 0 14px 28px -10px rgba(201, 162, 75, 0.85); }
-  .btn-outline { border-color: rgba(201, 162, 75, 0.7); color: var(--color-gold-light); }
-  .btn-outline:hover { background: rgba(201, 162, 75, 0.12); }
+  /* outline button: ink on light backgrounds, gold on dark ones */
+  .btn-outline { border-color: rgba(59, 40, 30, 0.55); color: var(--color-ink); }
+  .btn-outline:hover { border-color: var(--color-ink); background: var(--color-ink); color: var(--color-cream); }
+  :is(.dark, .glow-dark, .bg-espresso, .bg-walnut, .bg-ink, .bg-berry, [class*="bg-espresso/"]) .btn-outline { border-color: rgba(201, 162, 75, 0.7); color: var(--color-gold-light); }
+  :is(.dark, .glow-dark, .bg-espresso, .bg-walnut, .bg-ink, .bg-berry, [class*="bg-espresso/"]) .btn-outline:hover { background: rgba(201, 162, 75, 0.14); color: var(--color-gold-light); }
   .btn-berry { background: var(--color-berry); color: var(--color-cream); box-shadow: 0 12px 26px -12px rgba(143, 58, 34, 0.7); }
   .btn-berry:hover { background: #7a1626; }
   .btn-ink { border-color: var(--color-ink); color: var(--color-ink); }
@@ -149,7 +152,7 @@
   .pill { display: inline-flex; align-items: center; gap: 6px; font: 600 11px/16px var(--font-sans); letter-spacing: 0.12em; text-transform: uppercase; padding: 6px 12px; border-radius: 999px; background: rgba(36, 22, 15, 0.78); color: var(--color-gold-light); backdrop-filter: blur(6px); }
   .pill.light { background: rgba(250, 245, 236, 0.92); color: var(--color-ink); }
   .tbd { display: inline-block; font: 700 10px/16px var(--font-sans); letter-spacing: 0.06em; padding: 0 7px; border-radius: 99px; background: #f6e3e6; color: var(--color-berry); vertical-align: 1px; }
-  .dark .tbd, .glow-dark .tbd { background: rgba(184, 50, 74, 0.2); color: #f08a9c; }
+  .dark .tbd, .glow-dark .tbd, .bg-walnut .tbd { background: rgba(184, 50, 74, 0.2); color: #f08a9c; }
   .stars { color: var(--color-gold); letter-spacing: 3px; }
 
   /* cards & panels */

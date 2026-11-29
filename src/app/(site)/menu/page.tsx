@@ -19,9 +19,9 @@ export default function MenuPage() {
         title={<>The full <em>menu</em></>}
         lead="Signature Cheesecakes, Pasta, Meals, and Coffee & Drinks. Enjoy 5–10% DISCOUNT on selected items on your next dine-in. Chef VIP Special Menu prices are for Black Card members."
         aside={
-          <div className="grid grid-cols-2 gap-3.5">
-            <Photo name="hero-basque-golden-cheesecake" eager sizes="300px" className="h-[300px] rounded-t-full rounded-b-[14px]" />
-            <Photo name="menu-nutella-cheesecake" sizes="300px" className="mt-10 h-[300px] rounded-[14px]" />
+          <div className="ml-auto grid max-w-[480px] grid-cols-2 gap-4">
+            <div className="frame arch"><Photo name="cake-basque-slice" alt="Basque Golden Creamy Cheesecake" eager sizes="240px" className="arch h-[320px]" /></div>
+            <div className="frame mt-12 rotate-[2deg]"><Photo name="cake-lotus-biscoff" alt="ICH Lotus Biscoff Dream Cheesecake" sizes="240px" className="h-[280px]" /></div>
           </div>
         }
       />

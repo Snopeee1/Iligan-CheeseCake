@@ -2,8 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { PHOTO_CROP } from "@/lib/content";
 import { Icon } from "./Icon";
-import { Dust } from "./motion";
-import { FairyLights } from "./decor";
+import { IvyGarland } from "./decor";
 
 export function Photo({ name, alt = "", className = "", sizes = "100vw", eager = false, crop }: { name: string; alt?: string; className?: string; sizes?: string; eager?: boolean; crop?: string }) {
   const c = crop ?? PHOTO_CROP[name];
@@ -41,14 +40,22 @@ export function SectionHead({ eyebrow, title, lead, align = "center", className 
   );
 }
 
-export function Logo({ light = false, href = "/" }: { light?: boolean; href?: string }) {
+/** The client's gold logo on dark backgrounds; a text wordmark on light ones. */
+export function Logo({ light = false, href = "/", priority = false }: { light?: boolean; href?: string; priority?: boolean }) {
+  if (light) {
+    return (
+      <Link href={href} className="logo on-light" aria-label="Iligan Cheesecake House home">
+        <span className="badge">ICH</span>
+        <span className="wm">
+          <small>ILIGAN</small>
+          <span>Cheesecake House</span>
+        </span>
+      </Link>
+    );
+  }
   return (
-    <Link href={href} className={`logo ${light ? "on-light" : ""}`} aria-label="Iligan Cheesecake House home">
-      <span className="badge">ICH</span>
-      <span className="wm">
-        <small>ILIGAN</small>
-        <span>Cheesecake House</span>
-      </span>
+    <Link href={href} className="block shrink-0" aria-label="Iligan Cheesecake House home">
+      <Image src="/images/logo-ich.webp" alt="Iligan Cheesecake House · Since 2016" width={640} height={194} priority={priority} sizes="180px" className="h-[44px] w-auto md:h-[54px]" />
     </Link>
   );
 }
@@ -74,27 +81,28 @@ export function BlackCard({ name = "BLACK CARD", sub = "MEMBER", footer = "Iliga
 
 export function PageHero({ crumb, eyebrow, title, lead, children, aside }: { crumb: string; eyebrow: string; title: React.ReactNode; lead: React.ReactNode; children?: React.ReactNode; aside?: React.ReactNode }) {
   return (
-    <section className="glow-dark spotlight relative overflow-hidden">
-      <span className="blob top-[-140px] right-[-100px] size-[460px] bg-gold/35" />
-      <span className="blob bottom-[-160px] left-[-120px] size-[420px] bg-sage/45" style={{ animationDelay: "-5s" }} />
-      <FairyLights drape className="absolute inset-x-0 top-0 opacity-90" swags={5} />
-      <Dust />
-      <div className="wrap relative grid items-center gap-12 py-16 md:py-24 lg:grid-cols-[1.1fr_1fr]">
+    <section className="relative overflow-hidden border-b border-line bg-stone">
+      <div className="wrap relative grid items-center gap-10 pt-10 pb-14 md:pt-16 md:pb-20 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
         <div className="fade-up">
-          <nav aria-label="Breadcrumb" className="mb-5 text-[13px] text-cream/60">
-            <Link href="/" className="hover:text-gold-light">
+          <nav aria-label="Breadcrumb" className="mb-5 text-[13px] text-muted">
+            <Link href="/" className="hover:text-berry">
               Home
             </Link>
             <span className="mx-2">/</span>
-            <span className="font-semibold text-gold-light">{crumb}</span>
+            <span className="font-semibold text-ink">{crumb}</span>
           </nav>
           <div className="eyebrow">{eyebrow}</div>
-          <h1 className="h1 mt-4 mb-6">{title}</h1>
+          <h1 className="h1 mt-4 mb-6 text-espresso">{title}</h1>
           <p className="lead max-w-[560px]">{lead}</p>
           {children}
         </div>
-        {aside ? <div className="fade-up hidden lg:block" style={{ animationDelay: "200ms" }}><div className="float-y">{aside}</div></div> : null}
+        {aside ? (
+          <div className="fade-up hidden lg:block" style={{ animationDelay: "120ms" }}>
+            {aside}
+          </div>
+        ) : null}
       </div>
+      <IvyGarland className="absolute inset-x-0 bottom-0 translate-y-1/2 opacity-90" />
     </section>
   );
 }

@@ -1,13 +1,11 @@
-import { IntroMark } from "./Intro";
-import { Dust } from "./motion";
-
-/** Loading state between pages — the same gold ring + ICH monogram as the opening screen. */
-export function RouteLoader({ label = "Because Life is so Cheesy!" }: { label?: string }) {
+/** Light loading state between pages: a small gold ring on the page background. */
+export function RouteLoader({ label = "Loading…" }: { label?: string }) {
   return (
-    <div className="glow-dark relative grid min-h-[80vh] place-items-center overflow-hidden" role="status" aria-live="polite">
-      <Dust />
-      <IntroMark tagline={label} loop />
-      <span className="sr-only">Loading…</span>
+    <div className="grid min-h-[50vh] place-items-center" role="status" aria-live="polite">
+      <div className="grid justify-items-center gap-4">
+        <span className="loader-dot" />
+        <span className="font-serif text-lg text-muted italic">{label}</span>
+      </div>
     </div>
   );
 }
