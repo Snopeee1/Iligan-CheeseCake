@@ -199,7 +199,7 @@ function Group({ g }: { g: { name: string; note?: string; items: LiveItem[] } })
 
 function VipGroup({ g, isMember }: { g: { name: string; note?: string; items: LiveItem[] }; isMember: boolean }) {
   return (
-    <div className="glow-dark fade-up relative overflow-hidden rounded-[20px] p-6 shadow-[var(--shadow-deep)] md:p-7">
+    <div className="bg-walnut text-cream fade-up relative overflow-hidden rounded-[20px] p-6 shadow-[var(--shadow-deep)] md:p-7">
       <h3 className="h4 flex items-center gap-2.5 text-gold-light">
         <Icon name="card" size={22} /> Chef VIP Special Menu
       </h3>

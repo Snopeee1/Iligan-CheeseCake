@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { BlackCard3D, Dust } from "@/components/motion";
+import { BlackCard3D } from "@/components/motion";
 import { LiveQr } from "@/components/LiveQr";
 import { requireMember } from "@/lib/auth";
 import { fmtDate } from "@/lib/format";
@@ -19,12 +19,11 @@ export default function CardPage() {
 async function Inner() {
   const m = await requireMember();
   return (
-    <div className="glow-dark relative min-h-[calc(100dvh-72px)] overflow-hidden py-8">
+    <div className="relative min-h-[calc(100dvh-72px)] overflow-hidden bg-walnut py-8 text-cream">
       <FairyLights drape className="absolute inset-x-0 top-0 opacity-90" swags={4} />
-      <Dust />
       <div className="relative mx-auto grid max-w-md gap-6 px-5">
         <BlackCard3D name={m.name.toUpperCase()} sub={m.cardNo} />
-        <div className="grid justify-items-center gap-3 rounded-3xl bg-cream p-6 text-ink">
+        <div className="grid justify-items-center gap-3 rounded-3xl border border-gold/40 bg-paper p-6 text-ink">
           <div className="eyebrow">Show this to our staff</div>
           <LiveQr size={230} />
           <b className="text-xl tracking-[3px]">{m.cardNo}</b>

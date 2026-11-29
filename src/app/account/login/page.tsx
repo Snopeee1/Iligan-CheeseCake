@@ -5,8 +5,7 @@ import { redirect } from "next/navigation";
 import { Logo } from "@/components/ui";
 import { Icon, type IconName } from "@/components/Icon";
 import { MemberLoginForm } from "@/components/AuthForms";
-import { BlackCard3D, Dust } from "@/components/motion";
-import { Words } from "@/components/fx";
+import { BlackCard3D } from "@/components/motion";
 import { getMember } from "@/lib/auth";
 import { FairyLights } from "@/components/decor";
 
@@ -21,9 +20,8 @@ const PERKS: [IconName, string][] = [
 
 export default function MemberLogin({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   return (
-    <main className="grid min-h-dvh bg-cream lg:grid-cols-[1.2fr_1fr]">
-      <section className="glow-dark relative overflow-hidden">
-        <Dust />
+    <main className="grid min-h-dvh bg-stone lg:grid-cols-[1.2fr_1fr]">
+      <section className="relative overflow-hidden bg-walnut text-cream">
         <FairyLights drape className="absolute inset-x-0 top-0 z-[1] opacity-90" swags={5} />
         <div className="relative flex h-full flex-col gap-8 p-6 pb-10 sm:p-10 lg:justify-between lg:p-14">
           <div className="flex items-center justify-between">
@@ -33,7 +31,10 @@ export default function MemberLogin({ searchParams }: { searchParams: Promise<{ 
           <div className="grid gap-8 xl:grid-cols-[1fr_1fr] xl:items-center">
             <div className="hidden lg:block">
               <div className="eyebrow fade-up">Black Card members</div>
-              <Words as="h2" auto delay={150} className="mt-4 font-serif text-[56px] leading-[60px] font-medium text-cream" parts={[{ t: "Your card," }, { t: "your perks.", em: true }]} />
+              <h2 className="mt-4 text-cream">
+                <span className="caps-sm block">Your card,</span>
+                <em className="font-serif text-[56px] leading-[60px] text-gold-light">your perks.</em>
+              </h2>
               <ul className="mt-6 grid gap-3">
                 {PERKS.map(([i, t], n) => (
                   <li key={t} className="fade-up flex items-center gap-3 text-cream/85" style={{ animationDelay: `${500 + n * 110}ms` }}>
@@ -54,8 +55,6 @@ export default function MemberLogin({ searchParams }: { searchParams: Promise<{ 
       </section>
 
       <section className="relative grid content-center overflow-hidden px-6 py-12 sm:px-12 xl:px-20">
-        <div className="dots pointer-events-none absolute inset-0 opacity-60" />
-        <div className="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full border border-gold/25" />
         <div className="relative mx-auto grid w-full max-w-[440px] gap-8">
           <div className="fade-up">
             <div className="eyebrow">Black Card sign in</div>
@@ -64,7 +63,7 @@ export default function MemberLogin({ searchParams }: { searchParams: Promise<{ 
             </h1>
             <p className="mt-2 text-muted">See your digital card, vouchers and bookings.</p>
           </div>
-          <div className="fade-up rounded-3xl border border-line bg-white p-7 shadow-[0_40px_80px_-40px_rgba(42,34,29,.35)] sm:p-8" style={{ animationDelay: "120ms" }}>
+          <div className="fade-up rounded-3xl border border-line bg-paper p-7 shadow-[var(--shadow-soft)] sm:p-8" style={{ animationDelay: "120ms" }}>
             <Suspense fallback={<div className="skeleton h-72" />}>
               <LoginInner searchParams={searchParams} />
             </Suspense>

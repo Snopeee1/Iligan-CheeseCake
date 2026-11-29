@@ -1,21 +1,17 @@
 import Link from "next/link";
 import { Icon, type IconName } from "./Icon";
-import { Dust } from "./motion";
-import { FairyLights } from "./decor";
 
 export function AdminTitle({ title, sub, children }: { title: string; sub?: string; children?: React.ReactNode }) {
   return (
-    <section className="glow-dark relative -mx-4 -mt-4 overflow-hidden px-6 py-7 md:-mx-8 md:-mt-8 md:px-10 md:py-9">
-      <FairyLights className="absolute inset-x-0 top-0" swags={6} />
-      <Dust />
+    <section className="relative -mx-4 -mt-4 border-b border-line bg-paper px-6 py-6 md:-mx-8 md:-mt-8 md:px-10 md:py-8">
       <div className="relative flex flex-wrap items-end justify-between gap-4">
         <div>
           <div className="eyebrow fade-up">ICH Admin</div>
-          <h1 className="fade-up mt-2 font-serif text-[36px] leading-10 font-medium text-cream md:text-[44px] md:leading-[48px]" style={{ animationDelay: "80ms" }}>
+          <h1 className="fade-up mt-2 font-serif text-[34px] leading-10 text-espresso md:text-[42px] md:leading-[46px]" style={{ animationDelay: "80ms" }}>
             {title}
           </h1>
           {sub ? (
-            <p className="fade-up mt-1 max-w-2xl text-sm text-cream/65" style={{ animationDelay: "160ms" }}>
+            <p className="fade-up mt-1 max-w-2xl text-sm text-muted" style={{ animationDelay: "160ms" }}>
               {sub}
             </p>
           ) : null}

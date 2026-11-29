@@ -34,7 +34,7 @@ export default function ContactPage() {
           <div data-reveal="left"><MapEmbed /></div>
           <div data-reveal="right"><ContactCards /></div>
           <div id="inquire" data-reveal="up" className="grid scroll-mt-28 overflow-hidden rounded-3xl border border-line bg-white shadow-[var(--shadow-soft)] lg:col-span-2 lg:grid-cols-[320px_1fr]">
-            <div className="glow-dark grid content-start gap-4 p-8">
+            <div className="bg-walnut text-cream grid content-start gap-4 p-8">
               <div className="eyebrow">Quick inquiry</div>
               <h2 className="h4 text-cream">Tell us what you’re planning</h2>
               <p className="text-sm text-cream/75">Orders, reservations, VIP Rooms, exclusive bookings, packages or the Black Card — we’ll get back to you on Messenger or by phone.</p>

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Icon, type IconName } from "@/components/Icon";
 import { Empty } from "@/components/ui";
-import { BlackCard3D, Count, Dust, Tilt } from "@/components/motion";
+import { BlackCard3D, Count } from "@/components/motion";
 import { Marquee, d } from "@/components/fx";
 import { Meter, Ring } from "@/components/DashFx";
 import { LiveQr } from "@/components/LiveQr";
@@ -12,7 +12,6 @@ import { fmtDate, fmtTime, nowMs } from "@/lib/format";
 import { requireMember } from "@/lib/auth";
 import { list } from "@/lib/db";
 import { ROOMS } from "@/lib/content";
-import { FairyLights } from "@/components/decor";
 
 export const metadata: Metadata = { title: "My Black Card", robots: { index: false } };
 
@@ -50,56 +49,57 @@ async function DashboardInner() {
 
   return (
     <>
-      {/* HERO BAND */}
-      <section className="glow-dark relative overflow-hidden">
-        <FairyLights className="absolute inset-x-0 top-0 opacity-90" swags={5} />
-        <Dust />
-        <div className="wrap relative grid items-center gap-10 py-10 md:py-14 lg:grid-cols-[1fr_440px]">
-          <div>
-            <div className="eyebrow fade-up">Black Card member since {fmtDate(m.joinedAt, { month: "long", year: "numeric" })}</div>
-            <h1 className="fade-up mt-3 font-serif text-[44px] leading-[48px] font-medium text-cream md:text-[60px] md:leading-[64px]" style={{ animationDelay: "120ms" }}>
-              {greet}, <em className="gold-text">{first}</em>
-            </h1>
-            <p className="fade-up mt-3 max-w-md text-cream/70" style={{ animationDelay: "240ms" }}>
-              Show your live QR at the counter for your free drink, member discount and vouchers.
-            </p>
-            <div className="fade-up mt-7 grid max-w-xl grid-cols-3 gap-3" style={{ animationDelay: "360ms" }}>
-              {(
-                [
-                  [String(m.vouchersLeft), "", "vouchers left"],
-                  [String(m.visits), "", "visits"],
-                  [String(daysLeft), "", "days left on card"],
-                ] as [string, string, string][]
-              ).map(([v, suf, l]) => (
-                <div key={l} className="rounded-2xl border border-gold/25 bg-white/[.05] px-4 py-3 backdrop-blur transition hover:border-gold/60">
-                  <b className="block font-serif text-3xl font-semibold text-gold-light">
-                    <Count value={v} suffix={suf} />
-                  </b>
-                  <span className="text-xs text-cream/60">{l}</span>
-                </div>
+      {/* HERO PANEL */}
+      <section className="bg-stone pt-4 md:pt-6">
+        <div className="wrap">
+          <div className="grid overflow-hidden rounded-[28px] border border-line bg-paper lg:grid-cols-[1fr_480px]">
+            <div className="fade-up grid content-center gap-5 px-6 py-8 md:px-10 md:py-12">
+              <div className="eyebrow flex items-center gap-3 before:h-px before:w-10 before:bg-gold">Black Card member since {fmtDate(m.joinedAt, { month: "long", year: "numeric" })}</div>
+              <h1 className="font-serif text-[44px] leading-[48px] text-espresso md:text-[58px] md:leading-[62px]">
+                {greet}, <em className="text-berry">{first}</em>
+              </h1>
+              <p className="max-w-md text-muted">Show your live QR at the counter for your free drink, member discount and vouchers.</p>
+              <div className="grid max-w-xl grid-cols-3 gap-3">
+                {(
+                  [
+                    [String(m.vouchersLeft), "vouchers left"],
+                    [String(m.visits), "visits"],
+                    [String(daysLeft), "days left on card"],
+                  ] as [string, string][]
+                ).map(([v, l]) => (
+                  <div key={l} className="rounded-2xl border border-line bg-stone px-4 py-3">
+                    <b className="block font-serif text-3xl text-espresso">
+                      <Count value={v} />
+                    </b>
+                    <span className="text-xs text-muted">{l}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+                <Link href="/account/card" className="btn btn-berry">
+                  <Icon name="qr" /> Show my card
+                </Link>
+                <Link href="/account/book" className="u-link text-sm font-semibold tracking-[.14em] text-ink uppercase">
+                  Book a VIP Room
+                </Link>
+              </div>
+            </div>
+            <div className="relative grid place-items-center gap-3 bg-walnut px-6 py-10 text-cream">
+              <span className="text-[11px] font-semibold tracking-[.3em] text-gold uppercase">Premium VIP Member</span>
+              <div className="float-y w-full max-w-[420px]">
+                <BlackCard3D name={m.name.toUpperCase()} sub={m.cardNo} />
+              </div>
+            </div>
+          </div>
+          <div className="mt-4 overflow-hidden rounded-2xl border border-gold/30 bg-walnut py-3 text-gold-light">
+            <Marquee speed={45}>
+              {["25% off Chef VIP Special Menu", "10% off regular menu · you + 4", "Free welcome drink or coffee every visit", "₱2,000 off every VIP Room", "Free birthday slice", "No waiting line", "VIP seating zone"].map((t) => (
+                <span key={t} className="flex items-center gap-7 font-serif text-[17px] whitespace-nowrap italic">
+                  {t} <i className="text-[10px] text-gold not-italic">◆</i>
+                </span>
               ))}
-            </div>
-            <div className="fade-up mt-7 flex flex-wrap gap-3" style={{ animationDelay: "480ms" }}>
-              <Link href="/account/card" className="btn btn-gold">
-                <Icon name="qr" /> Show my card
-              </Link>
-              <Link href="/account/book" className="btn btn-outline">
-                Book a VIP Room <Icon name="arrow" />
-              </Link>
-            </div>
+            </Marquee>
           </div>
-          <div className="fade-up float-y" style={{ animationDelay: "200ms" }}>
-            <BlackCard3D name={m.name.toUpperCase()} sub={m.cardNo} />
-          </div>
-        </div>
-        <div className="relative border-t border-gold/20 bg-black/20 py-3 text-gold-light/80">
-          <Marquee speed={45}>
-            {["25% off Chef VIP Special Menu", "10% off regular menu · you + 4", "Free Americano or Fruitea every visit", "₱2,000 off every VIP Room", "Free birthday slice", "No minimum spend", "No-waiting service"].map((t) => (
-              <span key={t} className="flex items-center gap-7 text-xs font-semibold tracking-[.25em] whitespace-nowrap uppercase">
-                {t} <span className="text-gold">✦</span>
-              </span>
-            ))}
-          </Marquee>
         </div>
       </section>
 
@@ -123,8 +123,7 @@ async function DashboardInner() {
 
           {/* VOUCHERS + VALIDITY */}
           <div className="grid gap-6 md:grid-cols-2">
-            <Tilt max={6} className="rounded-[22px]">
-              <div data-reveal="up" className="relative grid h-full grid-cols-[auto_1fr] items-center gap-6 overflow-hidden rounded-[22px] border border-gold/30 p-6 text-cream shadow-[var(--shadow-deep)]" style={{ background: "var(--color-ink)" }}>
+              <div data-reveal="up" className="plate relative grid h-full grid-cols-[auto_1fr] items-center gap-6 overflow-hidden rounded-[22px] border border-gold/30 bg-walnut p-6 text-cream">
                 <Ring value={m.vouchersLeft} max={3} size={128}>
                   <b className="font-serif text-4xl leading-none text-gold-light">{m.vouchersLeft}</b>
                   <span className="text-[10px] tracking-widest text-cream/60 uppercase">of 3</span>
@@ -140,9 +139,7 @@ async function DashboardInner() {
                   </div>
                 </div>
               </div>
-            </Tilt>
-            <Tilt max={6} className="rounded-[22px]">
-              <div data-reveal="up" style={d(120)} className="panel grid h-full gap-4 !rounded-[22px]">
+              <div data-reveal="up" style={d(120)} className="panel plate grid h-full gap-4 !rounded-[22px] !bg-paper">
                 <div className="flex items-center justify-between">
                   <div className="eyebrow">Membership</div>
                   <span className="st ok">Active</span>
@@ -167,7 +164,6 @@ async function DashboardInner() {
                   ))}
                 </div>
               </div>
-            </Tilt>
           </div>
 
           {/* QUICK ACTIONS */}
@@ -228,8 +224,7 @@ async function DashboardInner() {
         </div>
 
         <aside className="grid gap-6 lg:sticky lg:top-24">
-          <div data-reveal="right" className="glow-dark relative hidden justify-items-center gap-3 overflow-hidden rounded-[22px] p-6 text-center shadow-[var(--shadow-deep)] md:grid">
-            <Dust />
+          <div data-reveal="right" className="relative hidden justify-items-center gap-3 overflow-hidden rounded-[22px] bg-walnut p-6 text-center text-cream md:grid">
             <div className="eyebrow relative">Show at the counter</div>
             <div className="relative rounded-3xl bg-gold p-[2px]">
               <div className="rounded-[22px] bg-cream p-3">

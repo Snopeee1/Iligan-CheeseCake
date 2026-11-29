@@ -29,7 +29,7 @@ export default function MenuPage() {
         <LiveMenu />
       </Suspense>
       <div className="wrap pb-24">
-        <div className="glow-dark flex flex-col items-start justify-between gap-6 rounded-3xl p-7 md:flex-row md:items-center md:p-10">
+        <div className="bg-walnut text-cream flex flex-col items-start justify-between gap-6 rounded-3xl p-7 md:flex-row md:items-center md:p-10">
           <div>
             <div className="eyebrow">Ready to order?</div>
             <h3 className="h3 mt-1.5">

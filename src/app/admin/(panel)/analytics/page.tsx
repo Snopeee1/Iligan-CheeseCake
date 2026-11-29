@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { Icon, type IconName } from "@/components/Icon";
 import { AdminTitle, Download } from "@/components/AdminBits";
 import { HBars, SalesForm, StackedBars, type Series } from "@/components/Analytics";
-import { Count, Tilt } from "@/components/motion";
+import { Count } from "@/components/motion";
 import { d } from "@/components/fx";
 import { requireStaff } from "@/lib/auth";
 import { list } from "@/lib/db";
@@ -139,9 +139,7 @@ async function Inner({ searchParams }: { searchParams: Promise<{ range?: string 
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {kpis.map((k, i) => (
-          <Tilt key={k.label} max={7} className="rounded-[20px]">
-            <div data-reveal="up" style={d(i * 90)} className="panel lift group relative grid h-full gap-1 overflow-hidden !p-5">
-              <span className="absolute -top-10 -right-10 size-28 rounded-full bg-gold/10 transition duration-700 group-hover:scale-150" />
+            <div key={k.label} data-reveal="up" style={d(i * 90)} className="panel plate group relative grid h-full gap-1 overflow-hidden !bg-paper !p-5">
               <div className="relative flex items-center justify-between text-[13px] font-semibold text-muted">
                 {k.label}
                 <span className="grid size-9 place-items-center rounded-xl bg-cheesecake text-gold-deep">
@@ -151,7 +149,6 @@ async function Inner({ searchParams }: { searchParams: Promise<{ range?: string 
               <b className="relative font-serif text-[34px] leading-[40px] font-semibold md:text-[40px] md:leading-[46px]">{k.value}</b>
               <small className={`relative text-xs ${k.tone ?? "text-muted"}`}>{k.hint}</small>
             </div>
-          </Tilt>
         ))}
       </div>
 

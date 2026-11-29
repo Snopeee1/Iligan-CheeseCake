@@ -8,8 +8,8 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default function MemberLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-dvh pb-24 md:pb-0">
-      <header className="glow-dark sticky top-0 z-30 border-b border-gold/25">
+    <div className="min-h-dvh bg-stone pb-24 md:pb-0">
+      <header className="sticky top-0 z-30 border-b border-gold/25 bg-walnut text-cream">
         <div className="wrap flex h-[72px] items-center justify-between gap-6">
           <Logo href="/account" />
           <MemberNav />

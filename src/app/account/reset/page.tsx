@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Forgot my PIN", robots: { index: fal
 export default function ResetPin() {
   return (
     <main className="grid min-h-dvh bg-cream">
-      <header className="glow-dark relative flex h-20 items-center justify-between overflow-hidden px-6">
+      <header className="bg-walnut text-cream relative flex h-20 items-center justify-between overflow-hidden px-6">
         <FairyLights className="absolute inset-x-0 top-0 opacity-80" swags={4} sag={14} />
         <span className="relative">
           <Logo href="/" />

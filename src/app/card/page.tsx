@@ -25,7 +25,7 @@ const TILES: { href: string; icon: IconName; t: string; d: string; ext?: boolean
 /** The page the calling-card QR opens: "One Tap, Whole Access". */
 export default function CardPage() {
   return (
-    <main className="glow-dark min-h-dvh pb-12">
+    <main className="bg-walnut text-cream min-h-dvh pb-12">
       <div className="mx-auto grid max-w-[560px] gap-6 px-5 pt-8">
         <div className="flex items-center justify-between">
           <Logo />

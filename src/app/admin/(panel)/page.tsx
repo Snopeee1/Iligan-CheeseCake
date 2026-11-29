@@ -4,7 +4,7 @@ import { Icon, type IconName } from "@/components/Icon";
 import { Empty } from "@/components/ui";
 import { statusTone } from "@/components/AdminBits";
 import { BookingActions } from "@/components/AdminClient";
-import { Count, Dust, Tilt } from "@/components/motion";
+import { Count } from "@/components/motion";
 import { d } from "@/components/fx";
 import { Bars, LiveTime, Meter, Ring } from "@/components/DashFx";
 import { RouteLoader } from "@/components/RouteLoader";
@@ -12,7 +12,6 @@ import { requireStaff } from "@/lib/auth";
 import { list } from "@/lib/db";
 import { ROOMS } from "@/lib/content";
 import { dayLabel, fmtDate, fmtTime, todayPH, nowMs } from "@/lib/format";
-import { FairyLights } from "@/components/decor";
 
 export default function AdminHome() {
   return (
@@ -70,25 +69,23 @@ async function Inner() {
   return (
     <>
       {/* HERO */}
-      <section className="glow-dark relative -mx-4 -mt-4 overflow-hidden px-6 py-8 md:-mx-8 md:-mt-8 md:px-10 md:py-10">
-        <FairyLights className="absolute inset-x-0 top-0" swags={6} />
-        <Dust />
+      <section className="relative -mx-4 -mt-4 border-b border-line bg-paper px-6 py-7 md:-mx-8 md:-mt-8 md:px-10 md:py-9">
         <div className="relative flex flex-wrap items-end justify-between gap-6">
           <div>
             <div className="eyebrow fade-up flex items-center gap-2">
               {fmtDate(new Date(now).toISOString(), { weekday: "long", day: "numeric", month: "long" })} · <LiveTime />
             </div>
-            <h1 className="fade-up mt-3 font-serif text-[40px] leading-[44px] font-medium text-cream md:text-[52px] md:leading-[56px]" style={{ animationDelay: "100ms" }}>
-              {greet}, <em className="gold-text">{s.name.split(" ")[0]}</em>
+            <h1 className="fade-up mt-3 font-serif text-[38px] leading-[42px] text-espresso md:text-[50px] md:leading-[54px]" style={{ animationDelay: "100ms" }}>
+              {greet}, <em className="text-berry">{s.name.split(" ")[0]}</em>
             </h1>
-            <p className="fade-up mt-2 text-cream/70" style={{ animationDelay: "200ms" }}>
+            <p className="fade-up mt-2 text-muted" style={{ animationDelay: "200ms" }}>
               {pending.length || open.length || apps.length || orders.length
                 ? `You have ${[pending.length && `${pending.length} booking request${pending.length > 1 ? "s" : ""}`, orders.length && `${orders.length} cake order${orders.length > 1 ? "s" : ""}`, open.length && `${open.length} inquir${open.length > 1 ? "ies" : "y"}`, apps.length && `${apps.length} Black Card application${apps.length > 1 ? "s" : ""}`].filter(Boolean).join(", ")} waiting.`
                 : "Everything is handled. Enjoy a calm service today."}
             </p>
           </div>
           <div className="fade-up flex flex-wrap gap-3" style={{ animationDelay: "300ms" }}>
-            <Link href="/admin/counter" className="btn btn-gold">
+            <Link href="/admin/counter" className="btn btn-berry">
               <Icon name="scan" /> Open counter
             </Link>
             <Link href="/admin/reservations" className="btn btn-outline">
@@ -104,9 +101,7 @@ async function Inner() {
       {/* STATS */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {stats.map((x, i) => (
-          <Tilt key={x.label} max={8} className="rounded-[20px]">
-            <Link href={x.href} data-reveal="up" style={d(i * 90)} className="panel lift group relative grid h-full gap-1 overflow-hidden !p-5">
-              <span className="absolute -top-10 -right-10 size-28 rounded-full bg-gold/10 transition duration-700 group-hover:scale-150" />
+            <Link key={x.label} href={x.href} data-reveal="up" style={d(i * 90)} className="panel plate group relative grid h-full gap-1 overflow-hidden !bg-paper !p-5">
               <div className="relative flex items-center justify-between text-[13px] font-semibold text-muted">
                 {x.label}
                 <span className={`grid size-9 place-items-center rounded-xl transition duration-500 group-hover:rotate-[-8deg] ${x.warn ? "bg-berry text-cream" : "bg-cheesecake text-gold-deep"}`}>
@@ -121,7 +116,6 @@ async function Inner() {
                 {x.hint}
               </small>
             </Link>
-          </Tilt>
         ))}
       </div>
 
@@ -139,8 +133,7 @@ async function Inner() {
           </div>
           <Bars data={perDay} />
         </section>
-        <section className="glow-dark relative grid gap-5 overflow-hidden rounded-[20px] p-6 shadow-[var(--shadow-deep)]" data-reveal="up" style={d(120)}>
-          <Dust />
+        <section className="relative grid gap-5 overflow-hidden rounded-[20px] bg-walnut p-6 text-cream" data-reveal="up" style={d(120)}>
           <div className="relative flex items-center justify-between">
             <h2 className="font-serif text-2xl font-semibold text-cream">Black Card vouchers</h2>
             <span className="pill">{active.length} active</span>
